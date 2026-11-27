@@ -1,0 +1,14 @@
+{
+  "alex":     { "name": "艾力克斯",   "sprite": "char/placeholder.svg" },
+  "bryer":    { "name": "布利爾",     "sprite": "char/placeholder.svg" },
+  "noctua":   { "name": "諾克圖婭",   "sprite": "char/placeholder.svg" },
+  "adrian":   { "name": "艾德里安",   "sprite": "char/placeholder.svg" },
+  "meus":     { "name": "梅烏斯",     "sprite": "char/placeholder.svg" },
+  "client":   { "name": "委託人",     "sprite": "char/placeholder.svg" },
+  "vendor":   { "name": "小販",       "sprite": "char/placeholder.svg" },
+  "courier":  { "name": "送油工",     "sprite": "char/placeholder.svg" },
+  "passerA":  { "name": "路人A",      "sprite": null },
+  "passerB":  { "name": "路人B",      "sprite": null },
+  "machine":  { "name": "儀器",       "sprite": null },
+  "crowd":    { "name": "全場",       "sprite": null }
+}

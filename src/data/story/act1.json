@@ -1,0 +1,33 @@
+{
+  "act": "act1",
+  "title": "S3 引擎測試（S5 會換成正式第一幕）",
+  "nodes": [
+    { "id": "start", "type": "narration", "bg": "bg/placeholder.svg", "char": null,
+      "text": "（S3 引擎測試開始。點擊畫面推進。）" },
+
+    { "id": "t_001", "type": "dialogue", "speaker": "passerA",
+      "text": "這才是奧利亞的味道啊！" },
+
+    { "id": "t_002", "type": "dialogue", "speaker": "passerB",
+      "text": "金髓油可是我們城市的驕傲！" },
+
+    { "id": "t_003", "type": "dialogue", "speaker": "alex",
+      "text": "目前共有四十七名患者。" },
+
+    { "id": "t_004", "type": "clue", "clueId": "black_oil_bottle" },
+
+    { "id": "t_005", "type": "dialogue", "speaker": "bryer",
+      "text": "金髓油？" },
+
+    { "id": "t_choice", "type": "choice", "text": "測試選項：要去哪裡？",
+      "options": [
+        { "text": "跳到同一幕的 t_007", "next": "t_007" },
+        { "text": "跳到 act2（跨幕 jump）", "next": "t_jump" }
+      ] },
+
+    { "id": "t_007", "type": "dialogue", "speaker": "noctua",
+      "text": "這裡是同一幕的 t_007，接著會回到選項。", "next": "t_choice" },
+
+    { "id": "t_jump", "type": "jump", "next": "act2:start" }
+  ]
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="900" viewBox="0 0 400 900">
+  <g fill="#1a1020">
+    <circle cx="200" cy="150" r="95"/>
+    <path d="M60 900 L80 400 Q90 280 200 270 Q310 280 320 400 L340 900 Z"/>
+  </g>
+  <text x="200" y="600" text-anchor="middle" font-size="40" fill="#fff" fill-opacity="0.7" font-family="sans-serif">佔位立繪</text>
+</svg>

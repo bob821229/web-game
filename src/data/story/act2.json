@@ -1,0 +1,13 @@
+{
+  "act": "act2",
+  "title": "S3 引擎測試：第二幕",
+  "nodes": [
+    { "id": "start", "type": "dialogue", "speaker": "委託人",
+      "text": "我想請你們幫忙調查金髓油。" },
+
+    { "id": "t_101", "type": "narration",
+      "text": "（他放下一個小鐵盒。裡面是一小瓶黑色油脂。）" },
+
+    { "id": "t_end", "type": "end" }
+  ]
+}

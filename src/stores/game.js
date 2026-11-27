@@ -1,0 +1,109 @@
+// 遊戲狀態：目前幕／節點、背景、立繪、線索、旗標
+import { defineStore } from 'pinia'
+import {
+  AUTO_TYPES, StoryError, defaultNext, getNode, resolveSpeaker, resolveTarget,
+} from '../engine/storyRunner.js'
+
+const START = 'act1'
+const MAX_AUTO_STEPS = 100 // 防止 jump 互相指向造成無窮迴圈
+
+export const useGameStore = defineStore('game', {
+  state: () => ({
+    started: false,
+    actId: null,
+    nodeId: null,
+    bg: '',
+    char: '',
+    clues: [],      // 已取得線索／道具 id
+    lastClue: null, // 最近取得的線索（S6 提示用）
+    flags: {},
+    error: '',
+  }),
+
+  getters: {
+    node: (s) => (s.actId ? getNode(s.actId, s.nodeId) : null),
+    speaker() {
+      return this.node?.type === 'dialogue' ? resolveSpeaker(this.node.speaker) : null
+    },
+  },
+
+  actions: {
+    start(target = START) {
+      this.$reset()
+      this.started = true
+      this.goTo(target)
+    },
+
+    // 跳到指定目標，並自動處理 jump／clue 節點
+    goTo(target) {
+      try {
+        let { actId, nodeId } = resolveTarget(target, this.actId ?? START)
+        for (let step = 0; step < MAX_AUTO_STEPS; step++) {
+          this.actId = actId
+          this.nodeId = nodeId
+          const node = getNode(actId, nodeId)
+          this.applyVisuals(node)
+
+          if (!AUTO_TYPES.has(node.type)) return
+          if (node.type === 'clue') this.addClue(node.clueId)
+          const next = node.type === 'jump' ? node.next : defaultNext(actId, nodeId)
+          ;({ actId, nodeId } = resolveTarget(next, actId))
+        }
+        throw new StoryError(`連續自動跳轉超過 ${MAX_AUTO_STEPS} 次，可能有 jump 互相指向`)
+      } catch (e) {
+        this.fail(e)
+      }
+    },
+
+    // 玩家點擊推進
+    advance() {
+      const node = this.node
+      if (!node || this.error) return
+      if (node.type === 'choice' || node.type === 'minigame' || node.type === 'end') return
+      try {
+        this.goTo(defaultNext(this.actId, this.nodeId))
+      } catch (e) {
+        this.fail(e)
+      }
+    },
+
+    choose(option) {
+      if (option?.flag) this.flags[option.flag] = true
+      this.goTo(option.next)
+    },
+
+    // 小遊戲結束時呼叫
+    finishMinigame(success = true) {
+      const node = this.node
+      const target = success ? node.onSuccess : node.onFail
+      this.goTo(target ?? defaultNext(this.actId, this.nodeId))
+    },
+
+    // 節點可帶 bg／char 改變畫面；dialogue 未指定 char 時用說話者的立繪
+    applyVisuals(node) {
+      if ('bg' in node) this.bg = node.bg ?? ''
+      if ('char' in node) {
+        this.char = node.char ?? ''
+      } else if (node.type === 'dialogue') {
+        const sprite = resolveSpeaker(node.speaker).sprite
+        if (sprite) this.char = sprite
+      }
+    },
+
+    addClue(id) {
+      if (!id) return
+      if (!this.clues.includes(id)) this.clues.push(id)
+      this.lastClue = id
+    },
+
+    setFlag(key, value = true) {
+      this.flags[key] = value
+    },
+
+    fail(e) {
+      const msg = e instanceof StoryError ? e.message : `未預期的錯誤：${e?.message ?? e}`
+      console.error(`[劇情] ${msg}`, e instanceof StoryError ? '' : e)
+      this.error = msg
+    },
+  },
+})
