@@ -1,5 +1,5 @@
 <script setup>
-// S3 暫時的除錯畫面：顯示目前節點內容，S4/S5 會換成正式對話框與字幕卡
+// 暫時的除錯畫面：顯示尚未有正式元件的節點（caption／choice／end），S5、S8 會陸續替換
 import { useGameStore } from '../stores/game.js'
 
 const game = useGameStore()
@@ -7,10 +7,6 @@ const game = useGameStore()
 
 <template>
   <div class="debug" @click="game.advance()">
-    <div class="info">
-      {{ game.actId }} : {{ game.nodeId }}｜type = {{ game.node?.type }}｜線索：{{ game.clues.join('、') || '無' }}
-    </div>
-
     <div v-if="game.error" class="error" @click.stop>
       <strong>劇情錯誤</strong>
       <p>{{ game.error }}</p>

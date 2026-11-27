@@ -79,14 +79,14 @@ export const useGameStore = defineStore('game', {
       this.goTo(target ?? defaultNext(this.actId, this.nodeId))
     },
 
-    // 節點可帶 bg／char 改變畫面；dialogue 未指定 char 時用說話者的立繪
+    // 節點可帶 bg／char 改變畫面；
+    // dialogue 未指定 char 時顯示說話者的立繪（說話者沒有立繪，例如路人，則隱藏）；narration 維持原畫面
     applyVisuals(node) {
       if ('bg' in node) this.bg = node.bg ?? ''
       if ('char' in node) {
         this.char = node.char ?? ''
       } else if (node.type === 'dialogue') {
-        const sprite = resolveSpeaker(node.speaker).sprite
-        if (sprite) this.char = sprite
+        this.char = resolveSpeaker(node.speaker).sprite ?? ''
       }
     },
 

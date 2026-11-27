@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="900" viewBox="0 0 400 900">
+  <g fill="#a2456a">
+    <circle cx="200" cy="150" r="95"/>
+    <path d="M60 900 L80 400 Q90 280 200 270 Q310 280 320 400 L340 900 Z"/>
+  </g>
+  <text x="200" y="560" text-anchor="middle" font-size="44" fill="#fff" fill-opacity="0.85" font-family="sans-serif">諾克圖婭</text>
+  <text x="200" y="620" text-anchor="middle" font-size="26" fill="#fff" fill-opacity="0.6" font-family="sans-serif">佔位立繪</text>
+</svg>
