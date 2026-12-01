@@ -10,6 +10,7 @@ import CaptionCard from './components/CaptionCard.vue'
 import TitleScreen from './components/TitleScreen.vue'
 import ClueToast from './components/ClueToast.vue'
 import Inventory from './components/Inventory.vue'
+import SkipButton from './components/SkipButton.vue'
 import { useGameStore } from './stores/game.js'
 
 const game = useGameStore()
@@ -56,6 +57,7 @@ const isScreenOnly = computed(
       <ClueToast />
       <!-- 黑屏字幕段落不顯示道具欄按鈕，避免干擾畫面 -->
       <Inventory v-if="type && type !== 'caption'" />
+      <SkipButton />
 
       <!-- 開發模式才顯示的節點資訊（正式網站不會出現） -->
       <div v-if="isDev" class="dev-info">

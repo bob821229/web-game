@@ -77,6 +77,31 @@ export const useGameStore = defineStore('game', {
       }
     },
 
+    // 跳過整段動畫／字幕：從目前節點往後找，直到第一個不是字幕卡的節點
+    // 節點可用 skipTo 直接指定落點；途中經過的線索／道具仍會取得，不會因跳過而遺漏
+    skipSegment() {
+      const node = this.node
+      if (!node || node.type !== 'caption') return
+      try {
+        if (node.skipTo) return this.goTo(node.skipTo)
+        let actId = this.actId
+        let nodeId = this.nodeId
+        for (let step = 0; step < MAX_AUTO_STEPS; step++) {
+          const cur = getNode(actId, nodeId)
+          if (cur.skipTo) return this.goTo(cur.skipTo)
+          if (cur.type === 'clue') this.addClue(cur.clueId)
+          else if (cur.type !== 'caption' && cur.type !== 'jump') {
+            return this.goTo(`${actId}:${nodeId}`)
+          }
+          const next = cur.type === 'jump' ? cur.next : defaultNext(actId, nodeId)
+          ;({ actId, nodeId } = resolveTarget(next, actId))
+        }
+        throw new StoryError(`跳過時連續經過超過 ${MAX_AUTO_STEPS} 個節點，請確認劇情是否有迴圈`)
+      } catch (e) {
+        this.fail(e)
+      }
+    },
+
     choose(option) {
       if (option?.flag) this.flags[option.flag] = true
       this.goTo(option.next)
