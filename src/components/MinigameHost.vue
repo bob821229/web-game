@@ -9,8 +9,11 @@ const game = useGameStore()
 const node = computed(() => game.node)
 const comp = computed(() => getMinigame(node.value?.game))
 
-function finish(success = true) {
-  game.finishMinigame(success)
+// 小遊戲結束：一般回傳 true／false（走 onSuccess／onFail）；
+// 探索類小遊戲可回傳 { next: '節點 id' } 直接跳到指定劇情
+function finish(result = true) {
+  if (result && typeof result === 'object' && result.next) game.goTo(result.next)
+  else game.finishMinigame(result)
 }
 </script>
 

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- 暫用道具圖示：商會文件（美術提供正式圖後可替換） -->
+  <rect width="200" height="200" fill="#2a1a33"/>
+  <g transform="rotate(-8 100 100)">
+    <rect x="48" y="28" width="104" height="144" rx="4" fill="#f1e6c8" stroke="#8a6a3a" stroke-width="3"/>
+    <rect x="62" y="46" width="76" height="8" fill="#b23a3a"/>
+    <rect x="62" y="70" width="76" height="5" fill="#6b5236"/>
+    <rect x="62" y="86" width="60" height="5" fill="#6b5236"/>
+    <rect x="62" y="102" width="70" height="5" fill="#6b5236"/>
+    <rect x="62" y="118" width="50" height="5" fill="#6b5236"/>
+    <circle cx="122" cy="146" r="14" fill="none" stroke="#b23a3a" stroke-width="4"/>
+  </g>
+</svg>

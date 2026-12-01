@@ -12,6 +12,7 @@ import ClueToast from './components/ClueToast.vue'
 import Inventory from './components/Inventory.vue'
 import SkipButton from './components/SkipButton.vue'
 import ChoiceList from './components/ChoiceList.vue'
+import CloseupCard from './components/CloseupCard.vue'
 import { useGameStore } from './stores/game.js'
 
 const game = useGameStore()
@@ -52,6 +53,7 @@ const isScreenOnly = computed(
         :node-key="nodeKey"
         @advance="game.advance()"
       />
+      <CloseupCard v-else-if="type === 'closeup'" :key="nodeKey" :node="game.node" @advance="game.advance()" />
       <ChoiceList v-else-if="type === 'choice'" :key="nodeKey" />
       <MinigameHost v-else-if="type === 'minigame'" />
       <DebugNodeView v-else />

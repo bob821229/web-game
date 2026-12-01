@@ -20,6 +20,7 @@ export const useGameStore = defineStore('game', {
     lastClue: null, // 最近取得的線索（ClueToast 提示用）
     clueSeq: 0,     // 每取得一次 +1，讓提示可重複觸發
     flags: {},
+    scenes: {},     // 探索場景進度（角色位置、已調查物件），以 sceneId 區分
     error: '',
   }),
 
@@ -132,6 +133,13 @@ export const useGameStore = defineStore('game', {
       if (!this.clues.includes(id)) this.clues.push(id)
       this.lastClue = id
       this.clueSeq++
+    },
+
+    getScene(id) {
+      return id ? this.scenes[id] ?? null : null
+    },
+    saveScene(id, data) {
+      if (id) this.scenes[id] = { ...(this.scenes[id] ?? {}), ...data }
     },
 
     setFlag(key, value = true) {

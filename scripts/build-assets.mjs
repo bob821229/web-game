@@ -17,12 +17,22 @@ const MAX_SIZE_ANIM = 1280 // 動畫最長邊（px），動畫影格多，縮小
 const QUALITY = 82
 const IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp'])
 
+// 走動小人等「角色小圖」：裁掉四周透明邊，讓腳底對齊，並縮小成適合地圖的尺寸（高度 px）
+// 新增小人圖時，把檔名（不含副檔名）加到這裡
+const SPRITES = { 1: 480, 2: 480, 3: 480 }
+
 const forceAll = process.argv.includes('--all')
 
 async function isUpToDate(src, out) {
   if (forceAll || !existsSync(out)) return false
   const [s, o] = await Promise.all([stat(src), stat(out)])
   return o.mtimeMs >= s.mtimeMs
+}
+
+async function convertSprite(src, out, height) {
+  const trimmed = await sharp(src).trim({ threshold: 1 }).png().toBuffer()
+  await sharp(trimmed).resize({ height, withoutEnlargement: true }).webp({ quality: 88 }).toFile(out)
+  return false
 }
 
 async function convert(src, out) {
@@ -64,7 +74,7 @@ async function main() {
       continue
     }
     try {
-      const animated = await convert(src, out)
+      const animated = name in SPRITES ? await convertSprite(src, out, SPRITES[name]) : await convert(src, out)
       const [s, o] = await Promise.all([stat(src), stat(out)])
       console.log(`✓ ${file}${animated ? '（動畫）' : ''}  ${kb(s.size)} → ${kb(o.size)}`)
       made++
