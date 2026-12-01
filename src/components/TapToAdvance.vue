@@ -30,8 +30,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 }
 .next-mark {
   position: absolute;
-  right: 72px;
-  bottom: 120px;
+  /* 對齊整張畫面圖上對話框（x 4.85%～93.75%、y 71.9%～94.3%）內側右下角 */
+  right: 108px;
+  bottom: 66px;
   color: #f3c9ff;
   font-size: 26px;
   animation: blink 1s ease-in-out infinite;

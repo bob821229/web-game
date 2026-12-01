@@ -64,7 +64,65 @@
     { "id": "a2_17", "type": "dialogue", "speaker": "alex", "screen": "17",
       "text": "去中央市場調查。" },
 
+    { "id": "a2_market", "type": "caption", "heading": "Scene 03｜市場",
+      "lines": ["三人來到金髓油販售最密集的市場。"] },
+
+    { "id": "a2_18", "type": "dialogue", "speaker": "bryer", "screen": "18",
+      "text": "這裡的油桶，全都是同一個標誌。" },
+
+    { "id": "a2_19", "type": "dialogue", "speaker": "alex", "screen": "19",
+      "text": "先找供貨商。" },
+
+    { "id": "a2_20", "type": "dialogue", "speaker": "vendor", "screen": "20",
+      "text": "你們要買金髓油？" },
+
+    { "id": "a2_21", "type": "dialogue", "speaker": "noctua", "screen": "21",
+      "text": "不用，我們只是想問一下——" },
+
+    { "id": "a2_22", "type": "choice", "screen": "20", "prompt": "要怎麼問小販？",
+      "options": [
+        { "text": "直接問供貨來源",     "next": "a2_23", "flag": "market_A" },
+        { "text": "假裝自己要大量購買", "next": "a2_24", "flag": "market_B" },
+        { "text": "問最近油價漲幅異常", "next": "a2_31", "flag": "market_C" }
+      ] },
+
+    { "id": "a2_23", "type": "dialogue", "speaker": "vendor", "screen": "23",
+      "text": "（小販直接看穿。）\n這是商業機密，不便透漏。",
+      "next": "a2_22" },
+
+    { "id": "a2_24", "type": "dialogue", "speaker": "vendor", "screen": "24",
+      "text": "（小販馬上放下戒心。）\n最近的油可便宜了。" },
+
+    { "id": "a2_25", "type": "dialogue", "speaker": "bryer", "screen": "25",
+      "text": "為什麼？" },
+
+    { "id": "a2_26", "type": "dialogue", "speaker": "vendor", "screen": "26",
+      "text": "商會說是新技術，可以把成本降到最低。" },
+
+    { "id": "a2_27", "type": "dialogue", "speaker": "alex", "screen": "27",
+      "text": "……成本？" },
+
+    { "id": "a2_28", "type": "dialogue", "speaker": "alex", "screen": "28",
+      "text": "（轉身私下跟隊員討論）\n那我們就從追蹤商會開始調查。" },
+
+    { "id": "a2_29", "type": "dialogue", "speaker": "vendor", "screen": "29",
+      "text": "不買了嗎！？" },
+
+    { "id": "a2_30", "type": "dialogue", "speaker": "bryer", "screen": "30",
+      "text": "等等來買！\n（匆忙走掉）",
+      "next": "a2_end" },
+
+    { "id": "a2_31", "type": "narration", "screen": "31",
+      "text": "（小販皺眉。）" },
+
+    { "id": "a2_32", "type": "dialogue", "speaker": "vendor", "screen": "32",
+      "text": "我不太清楚，我只負責販售。" },
+
+    { "id": "a2_33", "type": "dialogue", "speaker": "noctua", "screen": "33",
+      "text": "好的，謝謝。",
+      "next": "a2_22" },
+
     { "id": "a2_end", "type": "end",
-      "text": "（S7 到此為止，接下來 Scene 03 市場於 S8 製作）" }
+      "text": "（S8 到此為止，接下來 Scene 04 追蹤送油工於 S9 製作）" }
   ]
 }
