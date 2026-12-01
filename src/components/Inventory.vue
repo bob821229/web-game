@@ -10,7 +10,8 @@ const game = useGameStore()
 const open = ref(false)
 const selectedId = ref(null)
 
-const items = computed(() => game.clues.map(getClue))
+// 依取得順序倒序：最新取得的排在最上面
+const items = computed(() => [...game.clues].reverse().map(getClue))
 const selected = computed(() => items.value.find((c) => c.id === selectedId.value) ?? items.value[0] ?? null)
 
 function show() {
@@ -79,19 +80,30 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
 <style scoped>
 .open-btn {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 18px;
+  right: 18px;
   z-index: 15;
-  padding: 10px 22px;
-  border: 2px solid rgba(217, 166, 255, 0.6);
-  background: rgba(20, 10, 28, 0.75);
+  padding: 14px 30px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(82, 84, 105, 0.75);
   color: #fff;
-  font-size: 22px;
+  font-size: 28px;
   letter-spacing: 0.1em;
   cursor: pointer;
+  touch-action: manipulation;
 }
-.open-btn:hover {
-  background: rgba(80, 40, 100, 0.9);
+/* 看不見的感應範圍，手機較好點 */
+.open-btn::before {
+  content: '';
+  position: absolute;
+  inset: -20px -16px;
+}
+@media (hover: hover) {
+  .open-btn:hover {
+    border-color: #f0d78c;
+    background: rgba(82, 84, 105, 0.95);
+  }
 }
 .count {
   display: inline-block;

@@ -34,23 +34,37 @@ onBeforeUnmount(() => clearTimeout(timer))
 <style scoped>
 .skip {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 18px;
+  right: 18px;
   z-index: 15;
-  padding: 10px 24px;
-  border: 2px solid rgba(255, 255, 255, 0.45);
-  background: rgba(0, 0, 0, 0.55);
+  padding: 16px 36px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background: rgba(82, 84, 105, 0.75);
   color: #fff;
-  font-size: 22px;
+  font-size: 32px;
   letter-spacing: 0.15em;
   cursor: pointer;
+  touch-action: manipulation;
 }
-.skip:hover {
-  border-color: #d9a6ff;
-  background: rgba(80, 40, 100, 0.85);
+/* 看不見的感應範圍：手機上畫面縮小後，點到按鈕附近也算 */
+.skip::before {
+  content: '';
+  position: absolute;
+  inset: -24px -18px;
+}
+/* 只有滑鼠裝置才有移入效果（避免 iPhone 需要點兩下） */
+@media (hover: hover) {
+  .skip:hover {
+    border-color: #f0d78c;
+    background: rgba(82, 84, 105, 0.95);
+  }
+}
+.skip:active {
+  transform: scale(0.96);
 }
 .skip span {
-  margin-left: 6px;
+  margin-left: 8px;
   letter-spacing: -0.1em;
 }
 
