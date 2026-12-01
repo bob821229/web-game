@@ -7,10 +7,10 @@ import { findUndefinedClues } from './clues.js'
 const modules = import.meta.glob('../data/story/*.json', { eager: true })
 
 // 會由引擎自動處理、不需玩家點擊的節點型別
-export const AUTO_TYPES = new Set(['jump', 'clue'])
+export const AUTO_TYPES = new Set(['jump', 'clue', 'scene'])
 
 export const NODE_TYPES = new Set([
-  'dialogue', 'narration', 'caption', 'closeup', 'choice', 'minigame', 'clue', 'jump', 'end',
+  'dialogue', 'narration', 'caption', 'closeup', 'choice', 'minigame', 'clue', 'scene', 'jump', 'end',
 ])
 
 // acts: { act1: { id, title, nodes: [...], index: Map(id -> 位置) } }

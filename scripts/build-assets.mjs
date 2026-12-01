@@ -19,7 +19,12 @@ const IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp'])
 
 // 走動小人等「角色小圖」：裁掉四周透明邊，讓腳底對齊，並縮小成適合地圖的尺寸（高度 px）
 // 新增小人圖時，把檔名（不含副檔名）加到這裡
-const SPRITES = { 1: 480, 2: 480, 3: 480 }
+const SPRITES = { 1: 480, 2: 480, 3: 480, 指紋: 300 }
+
+// 只取原圖中的一塊（原圖大部分是空白時使用），座標為原圖像素
+// rotate：裁切後旋轉角度（順時針，度）
+// 保險箱輸入畫面：只裁出鍵盤面板，並轉成直立式（螢幕在上）；按鈕位置寫在 SafeCracker.vue，原圖若調整構圖需一起更新
+const CROPS = { 保險箱輸入畫面: { left: 1118, top: 366, width: 399, height: 305, rotate: 270 } }
 
 const forceAll = process.argv.includes('--all')
 
@@ -32,6 +37,12 @@ async function isUpToDate(src, out) {
 async function convertSprite(src, out, height) {
   const trimmed = await sharp(src).trim({ threshold: 1 }).png().toBuffer()
   await sharp(trimmed).resize({ height, withoutEnlargement: true }).webp({ quality: 88 }).toFile(out)
+  return false
+}
+
+async function convertCrop(src, out, { rotate = 0, ...area }) {
+  const cropped = await sharp(src).extract(area).png().toBuffer()
+  await sharp(cropped).rotate(rotate).webp({ quality: 92 }).toFile(out)
   return false
 }
 
@@ -74,7 +85,10 @@ async function main() {
       continue
     }
     try {
-      const animated = name in SPRITES ? await convertSprite(src, out, SPRITES[name]) : await convert(src, out)
+      const animated =
+        name in SPRITES ? await convertSprite(src, out, SPRITES[name])
+        : name in CROPS ? await convertCrop(src, out, CROPS[name])
+        : await convert(src, out)
       const [s, o] = await Promise.all([stat(src), stat(out)])
       console.log(`✓ ${file}${animated ? '（動畫）' : ''}  ${kb(s.size)} → ${kb(o.size)}`)
       made++

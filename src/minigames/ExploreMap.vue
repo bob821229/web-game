@@ -7,7 +7,10 @@
 //   map：地圖素材名稱（例："第二幕後"）
 //   grid：字串陣列，# 不能走、. 可以走；每格對應地圖等分的一格
 //   start：{ x, y } 入口位置（格子座標，可帶小數）
-//   objects：依調查順序排列 [{ id, label, x, y, next }]，x／y 為格子座標，next 為調查後跳到的劇情節點
+//   objects：依調查順序排列 [{ id, label, x, y, next, markDone }]，x／y 為格子座標，next 為調查後跳到的劇情節點；
+//            markDone 為 false 時調查後不會自動完成（例如保險箱要密碼正確才算完成，由劇情的 scene 節點標記）
+//            reveal：兩段式調查。第一次調查只把物件換成另一張圖層（例如櫃門打開），第二次調查才進入劇情
+//                    { "src": "43-3(2)", "dy": -4.34 }：src 為與地圖同尺寸的圖層，dx／dy 為位移（格），用來對齊位置
 //   radius：可調查的距離（格），預設 2.2
 //   title、hint：畫面上方的標題與說明
 //   party：隊伍小人素材名稱，第一個是玩家控制的角色，其餘依序跟在後面（例：["1", "2", "3"]）；
@@ -44,6 +47,7 @@ const saved = game.getScene(props.params.sceneId)
 const start = props.params.start ?? { x: 1.5, y: 1.5 }
 const pos = ref({ x: saved?.x ?? start.x, y: saved?.y ?? start.y })
 const done = ref([...(saved?.done ?? [])])
+const opened = ref([...(saved?.opened ?? [])]) // 已觸發 reveal（第一段調查）的物件
 const facing = ref(saved?.facing ?? 'right')
 
 // ── 隊伍跟隨：記錄隊長走過的足跡，隊員沿足跡落後固定距離 ──
@@ -127,6 +131,19 @@ let raf = 0
 let last = 0
 
 const MAX_SUBSTEP = 0.2 // 每次碰撞檢查最多移動幾格，避免畫面更新慢時穿牆
+const ASSIST = 0.5      // 轉角輔助範圍（格）
+
+// 轉角輔助：往前被擋住時，若把側向座標對齊到格子中央就能前進（例如一格寬的走道入口），
+// 就把角色往格子中央推一點，玩家不必精準對齊
+function assist(v, canGo, step) {
+  // 檢查所在格與左右相鄰格的中央，取距離最近、且對齊後能前進的那一格
+  const base = Math.floor(v)
+  const target = [base - 0.5, base + 0.5, base + 1.5]
+    .filter((c) => Math.abs(c - v) <= ASSIST && canGo(c))
+    .sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0]
+  if (target === undefined || Math.abs(target - v) < 0.01) return v
+  return v + Math.sign(target - v) * Math.min(Math.abs(target - v), step)
+}
 
 function tick(t) {
   // 依實際經過時間移動（上限 0.3 秒，避免切回分頁時暴衝）
@@ -145,10 +162,17 @@ function tick(t) {
     const sx = ((dx / len) * dist) / n
     const sy = ((dy / len) * dist) / n
     let { x, y } = pos.value
+    const stepLen = Math.hypot(sx, sy)
     for (let i = 0; i < n; i++) {
       // 分開檢查 x、y，碰到牆時可以沿牆滑動
-      if (canStand(x + sx, y)) x += sx
-      if (canStand(x, y + sy)) y += sy
+      if (sx) {
+        if (canStand(x + sx, y)) x += sx
+        else y = assist(y, (ny) => canStand(x + sx, ny), stepLen)
+      }
+      if (sy) {
+        if (canStand(x, y + sy)) y += sy
+        else x = assist(x, (nx) => canStand(nx, y + sy), stepLen)
+      }
     }
     pos.value = { x, y }
     if (dx) facing.value = dx > 0 ? 'right' : 'left'
@@ -161,13 +185,19 @@ function tick(t) {
 function investigate() {
   if (!inRange.value) return
   const t = target.value
+  // 兩段式：第一次只換圖層，留在原地
+  if (t.reveal && !opened.value.includes(t.id)) {
+    opened.value.push(t.id)
+    game.saveScene(props.params.sceneId, { opened: [...opened.value] })
+    return
+  }
   game.saveScene(props.params.sceneId, {
     x: pos.value.x,
     y: pos.value.y,
     facing: facing.value,
     trail: trail.value.slice(0, 60),
     memberFacing: [...memberFacing.value],
-    done: [...done.value, t.id],
+    done: t.markDone === false ? [...done.value] : [...done.value, t.id],
   })
   emit('finish', { next: t.next })
 }
@@ -215,6 +245,9 @@ const mapStyle = computed(() => {
   const h = rows.value * cell.value
   return { width: `${w}px`, height: `${h}px`, left: `${(STAGE_WIDTH - w) / 2}px`, top: `${(STAGE_HEIGHT - h) / 2}px` }
 })
+// 圖層與地圖同尺寸，dx／dy（格）用來校正圖層在檔案中的位置
+const revealStyle = (r) => ({ transform: `translate(${(r.dx ?? 0) * cell.value}px, ${(r.dy ?? 0) * cell.value}px)` })
+
 // 小人：腳底踩在 (x, y + 0.3)，往上長 spriteH 格
 const spriteStyle = (m) => ({
   height: `${spriteH.value * cell.value}px`,
@@ -245,6 +278,13 @@ const at = (x, y, size = 1) => ({
           />
         </template>
         <span v-for="o in objects" :key="o.id" class="debug-obj" :style="at(o.x, o.y, radius * 2)">{{ o.label }}</span>
+      </template>
+
+      <!-- 兩段式物件的圖層（例如櫃門打開） -->
+      <template v-for="o in objects" :key="`reveal-${o.id}`">
+        <div v-if="o.reveal && opened.includes(o.id)" class="reveal" :style="revealStyle(o.reveal)">
+          <AssetImage :src="o.reveal.src" kind="item" />
+        </div>
       </template>
 
       <!-- 目前可調查物件的光圈（靠近時才出現） -->
@@ -344,6 +384,16 @@ const at = (x, y, size = 1) => ({
   font-weight: bold;
   box-shadow: 0 0 12px rgba(127, 224, 214, 0.9), 0 4px 6px rgba(0, 0, 0, 0.6);
 }
+.reveal {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: reveal-in 0.45s ease-out;
+}
+@keyframes reveal-in {
+  from { opacity: 0; filter: brightness(1.8); }
+}
+
 .sprite {
   position: absolute;
   left: 0;

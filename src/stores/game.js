@@ -57,6 +57,7 @@ export const useGameStore = defineStore('game', {
 
           if (!AUTO_TYPES.has(node.type)) return
           if (node.type === 'clue') this.addClue(node.clueId)
+          if (node.type === 'scene') this.applySceneNode(node)
           const next = node.type === 'jump' ? node.next : defaultNext(actId, nodeId)
           ;({ actId, nodeId } = resolveTarget(next, actId))
         }
@@ -91,6 +92,7 @@ export const useGameStore = defineStore('game', {
           const cur = getNode(actId, nodeId)
           if (cur.skipTo) return this.goTo(cur.skipTo)
           if (cur.type === 'clue') this.addClue(cur.clueId)
+          else if (cur.type === 'scene') this.applySceneNode(cur)
           else if (cur.type !== 'caption' && cur.type !== 'jump') {
             return this.goTo(`${actId}:${nodeId}`)
           }
@@ -133,6 +135,22 @@ export const useGameStore = defineStore('game', {
       if (!this.clues.includes(id)) this.clues.push(id)
       this.lastClue = id
       this.clueSeq++
+    },
+
+    // scene 節點：調整探索場景進度
+    //   { "type": "scene", "sceneId": "office", "reset": true }   角色回到入口（已調查的物件保留）
+    //   { "type": "scene", "sceneId": "office", "done": "safe" }  將物件標記為已完成
+    applySceneNode(node) {
+      const cur = this.scenes[node.sceneId] ?? {}
+      const next = { ...cur }
+      if (node.reset) {
+        delete next.x
+        delete next.y
+        delete next.trail
+        delete next.memberFacing
+      }
+      if (node.done && !(cur.done ?? []).includes(node.done)) next.done = [...(cur.done ?? []), node.done]
+      this.scenes[node.sceneId] = next
     },
 
     getScene(id) {
