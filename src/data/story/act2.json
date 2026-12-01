@@ -19,9 +19,6 @@
     { "id": "a2_05", "type": "dialogue", "speaker": "noctua", "screen": "05",
       "text": "怎麼了？" },
 
-    { "id": "a2_06", "type": "dialogue", "speaker": "alex", "screen": "06",
-      "text": "……（艾力克斯抬起頭。）" },
-
     { "id": "a2_07", "type": "narration", "screen": "07",
       "text": "（艾力克斯開啟魔眼。）" },
 
@@ -31,7 +28,43 @@
     { "id": "a2_08", "type": "dialogue", "speaker": "alex", "screen": "08",
       "text": "我看見了。" },
 
+    { "id": "a2_09", "type": "minigame", "game": "MagicEyeSearch",
+      "params": {
+        "screen": "09",
+        "hotspots": [
+          { "clueId": "oil_film", "x": 44,   "y": 58, "w": 18.5, "h": 13.5 },
+          { "clueId": "batch_no", "x": 48,   "y": 45, "w": 9,    "h": 13 },
+          { "clueId": "rune",     "x": 34,   "y": 33, "w": 8,    "h": 11 }
+        ],
+        "doneText": "三個線索蒐集完。"
+      },
+      "onSuccess": "a2_10" },
+
+    { "id": "a2_10", "type": "dialogue", "speaker": "alex", "screen": "10",
+      "text": "這不是普通的油。" },
+
+    { "id": "a2_11", "type": "dialogue", "speaker": "noctua", "screen": "11",
+      "text": "你看到什麼？" },
+
+    { "id": "a2_12", "type": "dialogue", "speaker": "alex", "screen": "12",
+      "text": "像是……有人把髒東西藏進去了。" },
+
+    { "id": "a2_13", "type": "dialogue", "speaker": "alex", "screen": "13",
+      "text": "三個線索。\n都指向同一件事。" },
+
+    { "id": "a2_14", "type": "dialogue", "speaker": "bryer", "screen": "14",
+      "text": "有人重新處理過這些油。" },
+
+    { "id": "a2_15", "type": "dialogue", "speaker": "alex", "screen": "15",
+      "text": "走吧。" },
+
+    { "id": "a2_16", "type": "dialogue", "speaker": "noctua", "screen": "16",
+      "text": "要去哪？" },
+
+    { "id": "a2_17", "type": "dialogue", "speaker": "alex", "screen": "17",
+      "text": "去中央市場調查。" },
+
     { "id": "a2_end", "type": "end",
-      "text": "（S6 到此為止，接下來 09 魔眼找異常小遊戲於 S7 製作）" }
+      "text": "（S7 到此為止，接下來 Scene 03 市場於 S8 製作）" }
   ]
 }
