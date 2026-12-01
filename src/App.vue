@@ -14,11 +14,18 @@ import SkipButton from './components/SkipButton.vue'
 import ChoiceList from './components/ChoiceList.vue'
 import CloseupCard from './components/CloseupCard.vue'
 import { useGameStore } from './stores/game.js'
+import { enterFullscreen } from './engine/fullscreen.js'
 
 const game = useGameStore()
 // 開發測試：網址加 ?start=act1:t_005 可略過標題畫面，直接從指定節點開始
 const startParam = new URLSearchParams(window.location.search).get('start')
 if (startParam) game.start(startParam)
+
+// 開始遊戲：手機（Android／iPad）同時進入全螢幕並鎖定橫向
+function onStart() {
+  enterFullscreen()
+  game.start()
+}
 
 const isDev = import.meta.env.DEV
 const type = computed(() => (game.error ? '' : game.node?.type))
@@ -32,7 +39,7 @@ const isScreenOnly = computed(
 
 <template>
   <GameStage>
-    <TitleScreen v-if="!game.started" @start="game.start()" />
+    <TitleScreen v-if="!game.started" @start="onStart" />
 
     <SceneView
       v-else

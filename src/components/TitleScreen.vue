@@ -4,6 +4,7 @@
 import { computed } from 'vue'
 import AssetImage from './AssetImage.vue'
 import { resolveAsset } from '../engine/assets.js'
+import { shouldShowHomeScreenHint } from '../engine/fullscreen.js'
 
 const emit = defineEmits(['start'])
 const hasBg = computed(() => !resolveAsset('title_bg').missing)
@@ -22,6 +23,13 @@ const hasBg = computed(() => !resolveAsset('title_bg').missing)
       <h1 class="title">奧利亞密案</h1>
       <p class="chapter">第一章　〈金色之下〉</p>
       <button class="start" @click="emit('start')">開始遊戲</button>
+
+      <!-- iPhone 在 Safari 中開啟時：提示加入主畫面以全螢幕遊玩 -->
+      <p v-if="shouldShowHomeScreenHint" class="home-hint">
+        想要全螢幕遊玩？點 Safari 的
+        <svg class="share" viewBox="0 0 24 24" aria-label="分享"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" /></svg>
+        分享 →「加入主畫面」，再從主畫面圖示開啟
+      </p>
     </div>
   </div>
 </template>
@@ -93,6 +101,30 @@ const hasBg = computed(() => !resolveAsset('title_bg').missing)
   color: #f0d78c;
   font-size: 32px;
   letter-spacing: 0.25em;
+}
+
+.home-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 36px 0 0;
+  padding: 12px 28px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(82, 84, 105, 0.45);
+  color: rgba(255, 255, 255, 0.9);
+  /* iPhone 在 Safari 中畫面會縮到約 3 成，字要夠大才看得清楚 */
+  font-size: 30px;
+  letter-spacing: 0.04em;
+}
+.home-hint .share {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: #f0d78c;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .start {
