@@ -1,6 +1,7 @@
 // 劇情引擎：載入 src/data/story/*.json，建立節點索引，提供查詢與目標解析
 import characters from '../data/characters.json'
 import { findMissingAssets } from './assets.js'
+import { findUndefinedClues } from './clues.js'
 
 // 自動載入所有幕的 JSON（新增 actX.json 不需改程式）
 const modules = import.meta.glob('../data/story/*.json', { eager: true })
@@ -45,6 +46,10 @@ if (import.meta.env.DEV) {
   }
   const missing = findMissingAssets(refs)
   if (missing.length) console.info(`[素材] 尚缺 ${missing.length} 項：`, missing.join('、'))
+
+  const clueIds = Object.values(acts).flatMap((a) => a.nodes.map((n) => n.clueId))
+  const undefinedClues = findUndefinedClues(clueIds)
+  if (undefinedClues.length) console.warn('[線索] clues.json 尚未定義：', undefinedClues.join('、'))
 }
 
 export class StoryError extends Error {}

@@ -1,14 +1,37 @@
 {
   "act": "act2",
-  "title": "第二幕 委託開始（編號 01 起為整張畫面圖）",
+  "title": "第二幕 委託開始（編號 01 起為整張畫面圖，劇本：docs/劇情對話詳細.pdf）",
   "nodes": [
     { "id": "a2_01", "type": "dialogue", "speaker": "client", "screen": "01",
       "text": "我想請你們幫忙調查金髓油。" },
 
+    { "id": "a2_02_item", "type": "clue", "clueId": "black_oil_bottle" },
+
     { "id": "a2_02", "type": "narration", "screen": "02",
       "text": "（他放下一個小鐵盒。裡面是一小瓶黑色油脂。）" },
 
+    { "id": "a2_03", "type": "dialogue", "speaker": "client", "screen": "03",
+      "text": "這是從一名患者家裡找到的。" },
+
+    { "id": "a2_04", "type": "dialogue", "speaker": "alex", "screen": "04",
+      "text": "……這個味道。" },
+
+    { "id": "a2_05", "type": "dialogue", "speaker": "noctua", "screen": "05",
+      "text": "怎麼了？" },
+
+    { "id": "a2_06", "type": "dialogue", "speaker": "alex", "screen": "06",
+      "text": "……（艾力克斯抬起頭。）" },
+
+    { "id": "a2_07", "type": "narration", "screen": "07",
+      "text": "（艾力克斯開啟魔眼。）" },
+
+    { "id": "a2_07_1", "type": "narration", "screen": "07-1",
+      "text": "（魔眼動畫）" },
+
+    { "id": "a2_08", "type": "dialogue", "speaker": "alex", "screen": "08",
+      "text": "我看見了。" },
+
     { "id": "a2_end", "type": "end",
-      "text": "（S5 到此為止，後續劇情於 S6 製作）" }
+      "text": "（S6 到此為止，接下來 09 魔眼找異常小遊戲於 S7 製作）" }
   ]
 }

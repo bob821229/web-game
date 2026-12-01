@@ -1,0 +1,29 @@
+{
+  "_說明": "線索／道具定義。kind：item＝道具、clue＝線索。icon 填素材名稱（npm run assets 的檔名）或 public/assets/ 下的路徑。劇情用 { \"type\": \"clue\", \"clueId\": \"black_oil_bottle\" } 取得。",
+
+  "black_oil_bottle": {
+    "kind": "item",
+    "name": "黑色油脂小瓶",
+    "icon": "item/black_oil_bottle.webp",
+    "desc": "委託人從一名患者家裡找到的小瓶子，裝著黑色油脂。瓶蓋上刻著「010」。"
+  },
+
+  "oil_film": {
+    "kind": "clue",
+    "name": "不明黑色物質",
+    "icon": "09-2",
+    "desc": "魔眼下，瓶中液體浮現黑紫色油膜。這不是普通的油。"
+  },
+  "batch_no": {
+    "kind": "clue",
+    "name": "油瓶上的批號",
+    "icon": "09-3",
+    "desc": "瓶身標籤上的批號。"
+  },
+  "rune": {
+    "kind": "clue",
+    "name": "奇怪符文",
+    "icon": "09-4",
+    "desc": "瓶蓋上刻著「010」的奇怪符文。"
+  }
+}

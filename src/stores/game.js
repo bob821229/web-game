@@ -17,7 +17,8 @@ export const useGameStore = defineStore('game', {
     char: '',
     screen: '',     // 整張畫面圖（背景＋角色＋台詞都畫好的圖），只在該節點顯示
     clues: [],      // 已取得線索／道具 id
-    lastClue: null, // 最近取得的線索（S6 提示用）
+    lastClue: null, // 最近取得的線索（ClueToast 提示用）
+    clueSeq: 0,     // 每取得一次 +1，讓提示可重複觸發
     flags: {},
     error: '',
   }),
@@ -105,6 +106,7 @@ export const useGameStore = defineStore('game', {
       if (!id) return
       if (!this.clues.includes(id)) this.clues.push(id)
       this.lastClue = id
+      this.clueSeq++
     },
 
     setFlag(key, value = true) {
