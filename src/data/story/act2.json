@@ -1,13 +1,14 @@
 {
   "act": "act2",
-  "title": "S3 引擎測試：第二幕",
+  "title": "第二幕 委託開始（編號 01 起為整張畫面圖）",
   "nodes": [
-    { "id": "start", "type": "dialogue", "speaker": "委託人",
+    { "id": "a2_01", "type": "dialogue", "speaker": "client", "screen": "01",
       "text": "我想請你們幫忙調查金髓油。" },
 
-    { "id": "t_101", "type": "narration",
+    { "id": "a2_02", "type": "narration", "screen": "02",
       "text": "（他放下一個小鐵盒。裡面是一小瓶黑色油脂。）" },
 
-    { "id": "t_end", "type": "end" }
+    { "id": "a2_end", "type": "end",
+      "text": "（S5 到此為止，後續劇情於 S6 製作）" }
   ]
 }

@@ -6,24 +6,38 @@ import DialogueBox from './components/DialogueBox.vue'
 import DebugNodeView from './components/DebugNodeView.vue'
 import MinigameHost from './components/MinigameHost.vue'
 import TapToAdvance from './components/TapToAdvance.vue'
+import CaptionCard from './components/CaptionCard.vue'
+import TitleScreen from './components/TitleScreen.vue'
 import { useGameStore } from './stores/game.js'
 
 const game = useGameStore()
-// 開發測試：網址加 ?start=act1:t_005 可直接從指定節點開始
-game.start(new URLSearchParams(window.location.search).get('start') || undefined)
+// 開發測試：網址加 ?start=act1:t_005 可略過標題畫面，直接從指定節點開始
+const startParam = new URLSearchParams(window.location.search).get('start')
+if (startParam) game.start(startParam)
 
 const isDev = import.meta.env.DEV
-const isTalk = computed(
-  () => !game.error && ['dialogue', 'narration'].includes(game.node?.type),
+const type = computed(() => (game.error ? '' : game.node?.type))
+const nodeKey = computed(() => `${game.actId}:${game.nodeId}`)
+const isTalk = computed(() => ['dialogue', 'narration'].includes(type.value))
+// 台詞或字幕已畫在整張圖上：只需點擊推進
+const isScreenOnly = computed(
+  () => game.screenShown && ['dialogue', 'narration', 'caption'].includes(type.value),
 )
 </script>
 
 <template>
   <GameStage>
-    <SceneView :bg="game.bg" :char="game.screenShown ? '' : game.char" :screen="game.screen">
+    <TitleScreen v-if="!game.started" @start="game.start()" />
+
+    <SceneView
+      v-else
+      :bg="game.bg" :char="game.screenShown ? '' : game.char" :screen="game.screen">
       <!-- 有整張畫面圖：台詞已畫在圖上，只需點擊推進 -->
-      <TapToAdvance
-        v-if="isTalk && game.screenShown"
+      <TapToAdvance v-if="isScreenOnly" @advance="game.advance()" />
+      <CaptionCard
+        v-else-if="type === 'caption'"
+        :node="game.node"
+        :node-key="nodeKey"
         @advance="game.advance()"
       />
       <DialogueBox
@@ -31,10 +45,10 @@ const isTalk = computed(
         :type="game.node.type"
         :name="game.speaker?.name ?? ''"
         :text="game.node.text ?? ''"
-        :node-key="`${game.actId}:${game.nodeId}`"
+        :node-key="nodeKey"
         @advance="game.advance()"
       />
-      <MinigameHost v-else-if="!game.error && game.node?.type === 'minigame'" />
+      <MinigameHost v-else-if="type === 'minigame'" />
       <DebugNodeView v-else />
 
       <!-- 開發模式才顯示的節點資訊（正式網站不會出現） -->

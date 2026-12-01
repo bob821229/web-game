@@ -1,5 +1,5 @@
 <script setup>
-// 暫時的除錯畫面：顯示尚未有正式元件的節點（caption／choice／end），S5、S8 會陸續替換
+// 暫時的除錯畫面：顯示尚未有正式元件的節點（choice／end）與劇情錯誤，S8、S16 會陸續替換
 import { useGameStore } from '../stores/game.js'
 
 const game = useGameStore()
@@ -21,8 +21,8 @@ const game = useGameStore()
         </button>
       </template>
       <template v-else-if="game.node.type === 'end'">
-        <p>【END】</p>
-        <button @click.stop="game.start()">從頭開始</button>
+        <p>{{ game.node.text || '【END】' }}</p>
+        <button @click.stop="game.backToTitle()">回到標題</button>
       </template>
       <template v-else>
         <p v-if="game.speaker" class="name">{{ game.speaker.name }}</p>

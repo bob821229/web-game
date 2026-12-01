@@ -1,70 +1,72 @@
 {
   "act": "act1",
-  "title": "S4.5 素材對照與小遊戲測試（S5 會換成正式第一幕）",
+  "title": "第一幕 怪病蔓延～第二幕開頭（劇本：docs/劇情對話詳細.pdf）",
   "nodes": [
-    { "id": "start", "type": "narration", "bg": "bg_placeholder", "char": null,
-      "text": "（S4 對話框測試。點擊畫面或按空白鍵推進。）" },
+    { "id": "a1_title", "type": "caption", "heading": "第一幕",
+      "lines": ["怪病蔓延"] },
 
-    { "id": "t_001", "type": "dialogue", "speaker": "passerA",
-      "text": "這才是奧利亞的味道啊！" },
+    { "id": "a1_001", "type": "caption", "heading": "Scene 01｜奧利亞市・白天",
+      "lines": ["巨大的蒸氣煙囪矗立在城市中央。", "齒輪緩慢轉動。", "蒸氣從街道兩側的管線噴出。"] },
 
-    { "id": "t_002", "type": "dialogue", "speaker": "passerB",
-      "text": "金髓油可是我們城市的驕傲！" },
+    { "id": "a1_002", "type": "caption",
+      "lines": ["街邊小販熱鬧叫賣。", "「金髓油炸物！剛炸好的金髓油炸物！」", "「今天的油可是最新批次！」"] },
 
-    { "id": "t_003", "type": "dialogue", "speaker": "noctua",
-      "text": "最近的醫院，好像都快被塞爆了。" },
+    { "id": "a1_003", "type": "caption",
+      "lines": ["金黃色、酥脆、冒著熱氣的炸雞。", "市民露出幸福的表情。"] },
 
-    { "id": "t_004", "type": "narration",
-      "text": "（報紙標題：〈奧利亞怪病持續擴散〉）\n（艾力克斯翻閱資料。）" },
+    { "id": "a1_004", "type": "caption",
+      "lines": ["路人A：「這才是奧利亞的味道啊！」", "路人B：「金髓油可是我們城市的驕傲！」"] },
 
-    { "id": "t_005", "type": "dialogue", "speaker": "alex",
-      "text": "目前共有四十七名患者。\n而且全部都吃過同一種東西。" },
+    { "id": "a1_005", "type": "caption",
+      "lines": ["畫面慢慢拉遠。", "城市裡到處都是「金髓油」的招牌。"] },
 
-    { "id": "t_006", "type": "dialogue", "speaker": "bryer",
-      "text": "金髓油？" },
+    { "id": "a1_006", "type": "caption",
+      "lines": ["一名路人突然停下。", "路人A：「咳……咳咳……」"] },
 
-    { "id": "t_007", "type": "dialogue", "speaker": "alex",
-      "text": "沒錯。" },
+    { "id": "a1_007", "type": "caption",
+      "lines": ["旁邊的人轉頭。", "路人B：「先生？你還好嗎？」"] },
 
-    { "id": "t_008", "type": "dialogue", "speaker": "委託人",
-      "text": "我想請你們幫忙調查金髓油。" },
+    { "id": "a1_008", "type": "caption",
+      "lines": ["路人突然跪下。", "「嘔——！」", "黑色油液從嘴裡吐出。"] },
 
-    { "id": "t_009", "type": "narration",
-      "text": "（他放下一個小鐵盒。裡面是一小瓶黑色油脂。）" },
+    { "id": "a1_009", "type": "caption",
+      "lines": ["他的手臂上浮現出黑色裂紋。", "裂紋像油一樣慢慢蔓延。"] },
 
-    { "id": "t_010", "type": "clue", "clueId": "black_oil_bottle" },
+    { "id": "a1_010", "type": "caption",
+      "lines": ["醫院門口排滿患者。", "醫生奔跑。", "被送進急救室的人。", "堆滿桌面的病例。"] },
 
-    { "id": "t_011", "type": "dialogue", "speaker": "alex",
-      "text": "這是一句比較長的測試台詞，用來確認文字超過一行時會自動換行，而且打字機效果在換行時不會讓文字位置跳動。" },
+    { "id": "a1_011", "type": "caption",
+      "lines": ["最後停在一張診斷單。", "病因：不明"] },
 
-    { "id": "s_01", "type": "dialogue", "speaker": "client", "screen": "01",
-      "text": "我想請你們幫忙調查金髓油。" },
+    { "id": "a1_012", "type": "caption",
+      "lines": ["三天後。"] },
 
-    { "id": "s_02", "type": "narration", "screen": "02",
-      "text": "（他放下一個小鐵盒。裡面是一小瓶黑色油脂。）" },
+    { "id": "a1_013", "type": "caption", "heading": "Scene 02｜偵探社",
+      "lines": ["窗外仍然下著蒸氣雨。", "艾力克斯坐在桌前整理病例。", "布利爾靠在牆邊擦拭槍械。", "諾克圖婭趴在桌上。"] },
 
-    { "id": "s_06", "type": "dialogue", "speaker": "alex", "screen": "06",
-      "text": "（測試：素材 06 還沒有圖，應退回程式對話框。）" },
+    { "id": "a1_014", "type": "caption",
+      "lines": ["諾克圖婭：「最近的醫院，好像都快被塞爆了。」"] },
 
-    { "id": "s_07_1", "type": "narration", "screen": "07-1",
-      "text": "（魔眼動畫）" },
+    { "id": "a1_015", "type": "caption",
+      "lines": ["報紙標題：〈奧利亞怪病持續擴散〉", "艾力克斯翻閱資料。"] },
 
-    { "id": "t_012", "type": "narration", "bg": "office",
-      "text": "（測試：背景換成「office」，素材尚未製作，應顯示缺圖佔位框。）" },
+    { "id": "a1_016", "type": "caption",
+      "lines": ["艾力克斯：「目前共有四十七名患者。」", "艾力克斯：「而且全部都吃過同一種東西。」"] },
 
-    { "id": "t_013", "type": "dialogue", "speaker": "bryer", "char": "立繪_布利爾_驚訝",
-      "text": "（測試：對照表沒有這個立繪名稱，應顯示缺圖佔位框。）" },
+    { "id": "a1_017", "type": "caption",
+      "lines": ["三人沉默。", "布利爾：「金髓油？」"] },
 
-    { "id": "t_014", "type": "minigame", "game": "MagicEyeSearch",
-      "params": { "bg": "office_magic" },
-      "onSuccess": "t_015", "onFail": "t_016" },
+    { "id": "a1_018", "type": "caption",
+      "lines": ["艾力克斯抬頭。", "艾力克斯：「沒錯。」"] },
 
-    { "id": "t_015", "type": "narration", "bg": "bg_placeholder",
-      "text": "（測試：小遊戲選了「成功」。）", "next": "t_end" },
+    { "id": "a2_title", "type": "caption", "heading": "第二幕",
+      "lines": ["委託開始"] },
 
-    { "id": "t_016", "type": "narration", "bg": "bg_placeholder",
-      "text": "（測試：小遊戲選了「失敗」。）" },
+    { "id": "a2_000a", "type": "caption",
+      "lines": ["偵探社門突然被推開。", "一名神秘委託人走進來。"] },
 
-    { "id": "t_end", "type": "end" }
+    { "id": "a2_000b", "type": "caption",
+      "lines": ["委託人：「你們是歐伊歐偵探社？」", "艾力克斯：「是。」"],
+      "next": "act2" }
   ]
 }

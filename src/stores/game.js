@@ -38,6 +38,11 @@ export const useGameStore = defineStore('game', {
       this.goTo(target)
     },
 
+    // 回到標題畫面
+    backToTitle() {
+      this.$reset()
+    },
+
     // 跳到指定目標，並自動處理 jump／clue 節點
     goTo(target) {
       try {

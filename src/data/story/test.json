@@ -1,0 +1,70 @@
+{
+  "act": "test",
+  "title": "S4.5 素材對照與小遊戲測試（S5 會換成正式第一幕）",
+  "nodes": [
+    { "id": "start", "type": "narration", "bg": "bg_placeholder", "char": null,
+      "text": "（S4 對話框測試。點擊畫面或按空白鍵推進。）" },
+
+    { "id": "t_001", "type": "dialogue", "speaker": "passerA",
+      "text": "這才是奧利亞的味道啊！" },
+
+    { "id": "t_002", "type": "dialogue", "speaker": "passerB",
+      "text": "金髓油可是我們城市的驕傲！" },
+
+    { "id": "t_003", "type": "dialogue", "speaker": "noctua",
+      "text": "最近的醫院，好像都快被塞爆了。" },
+
+    { "id": "t_004", "type": "narration",
+      "text": "（報紙標題：〈奧利亞怪病持續擴散〉）\n（艾力克斯翻閱資料。）" },
+
+    { "id": "t_005", "type": "dialogue", "speaker": "alex",
+      "text": "目前共有四十七名患者。\n而且全部都吃過同一種東西。" },
+
+    { "id": "t_006", "type": "dialogue", "speaker": "bryer",
+      "text": "金髓油？" },
+
+    { "id": "t_007", "type": "dialogue", "speaker": "alex",
+      "text": "沒錯。" },
+
+    { "id": "t_008", "type": "dialogue", "speaker": "委託人",
+      "text": "我想請你們幫忙調查金髓油。" },
+
+    { "id": "t_009", "type": "narration",
+      "text": "（他放下一個小鐵盒。裡面是一小瓶黑色油脂。）" },
+
+    { "id": "t_010", "type": "clue", "clueId": "black_oil_bottle" },
+
+    { "id": "t_011", "type": "dialogue", "speaker": "alex",
+      "text": "這是一句比較長的測試台詞，用來確認文字超過一行時會自動換行，而且打字機效果在換行時不會讓文字位置跳動。" },
+
+    { "id": "s_01", "type": "dialogue", "speaker": "client", "screen": "01",
+      "text": "我想請你們幫忙調查金髓油。" },
+
+    { "id": "s_02", "type": "narration", "screen": "02",
+      "text": "（他放下一個小鐵盒。裡面是一小瓶黑色油脂。）" },
+
+    { "id": "s_06", "type": "dialogue", "speaker": "alex", "screen": "06",
+      "text": "（測試：素材 06 還沒有圖，應退回程式對話框。）" },
+
+    { "id": "s_07_1", "type": "narration", "screen": "07-1",
+      "text": "（魔眼動畫）" },
+
+    { "id": "t_012", "type": "narration", "bg": "office",
+      "text": "（測試：背景換成「office」，素材尚未製作，應顯示缺圖佔位框。）" },
+
+    { "id": "t_013", "type": "dialogue", "speaker": "bryer", "char": "立繪_布利爾_驚訝",
+      "text": "（測試：對照表沒有這個立繪名稱，應顯示缺圖佔位框。）" },
+
+    { "id": "t_014", "type": "minigame", "game": "MagicEyeSearch",
+      "params": { "bg": "office_magic" },
+      "onSuccess": "t_015", "onFail": "t_016" },
+
+    { "id": "t_015", "type": "narration", "bg": "bg_placeholder",
+      "text": "（測試：小遊戲選了「成功」。）", "next": "t_end" },
+
+    { "id": "t_016", "type": "narration", "bg": "bg_placeholder",
+      "text": "（測試：小遊戲選了「失敗」。）" },
+
+    { "id": "t_end", "type": "end" }
+  ]
+}
