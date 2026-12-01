@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "assets": "node scripts/build-assets.mjs"
   },
   "dependencies": {
     "pinia": "^4.1.0",
@@ -14,6 +15,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.11",
+    "sharp": "^0.35.6",
     "vite": "^8.4.0"
   }
 }

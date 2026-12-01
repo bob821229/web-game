@@ -1,5 +1,6 @@
 // 劇情引擎：載入 src/data/story/*.json，建立節點索引，提供查詢與目標解析
 import characters from '../data/characters.json'
+import { findMissingAssets } from './assets.js'
 
 // 自動載入所有幕的 JSON（新增 actX.json 不需改程式）
 const modules = import.meta.glob('../data/story/*.json', { eager: true })
@@ -32,6 +33,18 @@ for (const [path, mod] of Object.entries(modules)) {
   })
 
   acts[actId] = { id: actId, title: data.title ?? actId, nodes, index }
+}
+
+// 開發模式：列出劇情／角色引用到、但還沒有檔案的素材，方便追蹤素材進度
+if (import.meta.env.DEV) {
+  const refs = Object.values(characters).map((c) => c.sprite)
+  for (const act of Object.values(acts)) {
+    for (const node of act.nodes) {
+      refs.push(node.screen, node.bg, node.char, node.params?.bg)
+    }
+  }
+  const missing = findMissingAssets(refs)
+  if (missing.length) console.info(`[素材] 尚缺 ${missing.length} 項：`, missing.join('、'))
 }
 
 export class StoryError extends Error {}

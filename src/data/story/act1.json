@@ -1,8 +1,8 @@
 {
   "act": "act1",
-  "title": "S4 對話框測試（S5 會換成正式第一幕）",
+  "title": "S4.5 素材對照與小遊戲測試（S5 會換成正式第一幕）",
   "nodes": [
-    { "id": "start", "type": "narration", "bg": "bg/placeholder.svg", "char": null,
+    { "id": "start", "type": "narration", "bg": "bg_placeholder", "char": null,
       "text": "（S4 對話框測試。點擊畫面或按空白鍵推進。）" },
 
     { "id": "t_001", "type": "dialogue", "speaker": "passerA",
@@ -36,6 +36,34 @@
 
     { "id": "t_011", "type": "dialogue", "speaker": "alex",
       "text": "這是一句比較長的測試台詞，用來確認文字超過一行時會自動換行，而且打字機效果在換行時不會讓文字位置跳動。" },
+
+    { "id": "s_01", "type": "dialogue", "speaker": "client", "screen": "01",
+      "text": "我想請你們幫忙調查金髓油。" },
+
+    { "id": "s_02", "type": "narration", "screen": "02",
+      "text": "（他放下一個小鐵盒。裡面是一小瓶黑色油脂。）" },
+
+    { "id": "s_06", "type": "dialogue", "speaker": "alex", "screen": "06",
+      "text": "（測試：素材 06 還沒有圖，應退回程式對話框。）" },
+
+    { "id": "s_07_1", "type": "narration", "screen": "07-1",
+      "text": "（魔眼動畫）" },
+
+    { "id": "t_012", "type": "narration", "bg": "office",
+      "text": "（測試：背景換成「office」，素材尚未製作，應顯示缺圖佔位框。）" },
+
+    { "id": "t_013", "type": "dialogue", "speaker": "bryer", "char": "立繪_布利爾_驚訝",
+      "text": "（測試：對照表沒有這個立繪名稱，應顯示缺圖佔位框。）" },
+
+    { "id": "t_014", "type": "minigame", "game": "MagicEyeSearch",
+      "params": { "bg": "office_magic" },
+      "onSuccess": "t_015", "onFail": "t_016" },
+
+    { "id": "t_015", "type": "narration", "bg": "bg_placeholder",
+      "text": "（測試：小遊戲選了「成功」。）", "next": "t_end" },
+
+    { "id": "t_016", "type": "narration", "bg": "bg_placeholder",
+      "text": "（測試：小遊戲選了「失敗」。）" },
 
     { "id": "t_end", "type": "end" }
   ]

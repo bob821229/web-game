@@ -7,3 +7,6 @@ dist-ssr
 .idea
 .DS_Store
 *.log
+
+# 美術原始檔（體積大，不進 git；用 npm run assets 產生壓縮版到 public/assets/img）
+docs/素材/

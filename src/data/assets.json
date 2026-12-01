@@ -1,0 +1,15 @@
+{
+  "_說明": "素材對照表：左邊是劇本上的素材名稱（劇情 JSON 的 bg／char 填這個名稱），右邊是 public/assets/ 底下的檔案路徑。檔案還沒做好就留空字串，畫面會顯示「缺圖」佔位框。換圖只要改右邊路徑，劇情 JSON 不用動。",
+
+  "bg_placeholder": "bg/placeholder.svg",
+  "office": { "file": "", "note": "偵探社辦公室（白天）" },
+
+  "char_alex":    "img/艾力克斯1.webp",
+  "char_bryer":   "img/布利爾1.webp",
+  "char_noctua":  "img/諾克圖婭1.webp",
+  "char_adrian":  "img/艾德里安1.webp",
+  "char_meus":    "img/梅烏斯1.webp",
+  "char_client":  "char/client.svg",
+  "char_vendor":  "char/vendor.svg",
+  "char_courier": "char/courier.svg"
+}

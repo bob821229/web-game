@@ -1,0 +1,89 @@
+// 素材壓縮：把 docs/素材 的原始圖片縮小、轉成 webp，輸出到 public/assets/img/，
+// 並產生 src/data/assets.generated.json（檔名 → 路徑），劇情 JSON 直接用檔名（例："01"）就能引用。
+// 用法：npm run assets          （只處理有更新的檔案）
+//       npm run assets -- --all （全部重新產生）
+import { readdir, mkdir, stat, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import path from 'node:path'
+import sharp from 'sharp'
+
+const ROOT = path.resolve(import.meta.dirname, '..')
+const SRC_DIR = path.join(ROOT, 'docs', '素材')
+const OUT_DIR = path.join(ROOT, 'public', 'assets', 'img')
+const MANIFEST = path.join(ROOT, 'src', 'data', 'assets.generated.json')
+
+const MAX_SIZE = 2000      // 靜態圖最長邊（px）
+const MAX_SIZE_ANIM = 1280 // 動畫最長邊（px），動畫影格多，縮小一點
+const QUALITY = 82
+const IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp'])
+
+const forceAll = process.argv.includes('--all')
+
+async function isUpToDate(src, out) {
+  if (forceAll || !existsSync(out)) return false
+  const [s, o] = await Promise.all([stat(src), stat(out)])
+  return o.mtimeMs >= s.mtimeMs
+}
+
+async function convert(src, out) {
+  const meta = await sharp(src, { animated: true }).metadata()
+  const animated = (meta.pages ?? 1) > 1
+  const size = animated ? MAX_SIZE_ANIM : MAX_SIZE
+  await sharp(src, { animated })
+    .resize({ width: size, height: size, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: animated ? 70 : QUALITY, effort: animated ? 2 : 4 })
+    .toFile(out)
+  return animated
+}
+
+const kb = (n) => `${Math.round(n / 1024)}KB`
+
+async function main() {
+  if (!existsSync(SRC_DIR)) {
+    console.error(`找不到素材資料夾：${SRC_DIR}`)
+    process.exit(1)
+  }
+  await mkdir(OUT_DIR, { recursive: true })
+
+  const files = (await readdir(SRC_DIR))
+    .filter((f) => IMAGE_EXT.has(path.extname(f).toLowerCase()))
+    .sort((a, b) => a.localeCompare(b, 'zh-Hant', { numeric: true }))
+
+  const manifest = {}
+  let made = 0
+  let skipped = 0
+
+  for (const file of files) {
+    const name = path.basename(file, path.extname(file))
+    const src = path.join(SRC_DIR, file)
+    const out = path.join(OUT_DIR, `${name}.webp`)
+    manifest[name] = `img/${name}.webp`
+
+    if (await isUpToDate(src, out)) {
+      skipped++
+      continue
+    }
+    try {
+      const animated = await convert(src, out)
+      const [s, o] = await Promise.all([stat(src), stat(out)])
+      console.log(`✓ ${file}${animated ? '（動畫）' : ''}  ${kb(s.size)} → ${kb(o.size)}`)
+      made++
+    } catch (e) {
+      console.error(`✗ ${file} 轉檔失敗：${e.message}`)
+      delete manifest[name]
+    }
+  }
+
+  await writeFile(MANIFEST, JSON.stringify(manifest, null, 2) + '\n', 'utf8')
+  console.log(`\n完成：新產生 ${made} 張、略過（未變更）${skipped} 張，共 ${Object.keys(manifest).length} 項 → src/data/assets.generated.json`)
+
+  // 原檔已刪除或改名、但輸出資料夾還留著的舊檔：只列出，不自動刪除（請確認後手動刪除）
+  const expected = new Set(Object.values(manifest).map((p) => path.basename(p)))
+  const stale = (await readdir(OUT_DIR)).filter((f) => !expected.has(f))
+  if (stale.length) {
+    console.log(`\n⚠ public/assets/img/ 有 ${stale.length} 個舊檔已無對應原檔（確認後可手動刪除）：`)
+    for (const f of stale) console.log(`  - ${f}`)
+  }
+}
+
+main()

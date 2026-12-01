@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import {
   AUTO_TYPES, StoryError, defaultNext, getNode, resolveSpeaker, resolveTarget,
 } from '../engine/storyRunner.js'
+import { resolveAsset } from '../engine/assets.js'
 
 const START = 'act1'
 const MAX_AUTO_STEPS = 100 // 防止 jump 互相指向造成無窮迴圈
@@ -14,6 +15,7 @@ export const useGameStore = defineStore('game', {
     nodeId: null,
     bg: '',
     char: '',
+    screen: '',     // 整張畫面圖（背景＋角色＋台詞都畫好的圖），只在該節點顯示
     clues: [],      // 已取得線索／道具 id
     lastClue: null, // 最近取得的線索（S6 提示用）
     flags: {},
@@ -22,6 +24,8 @@ export const useGameStore = defineStore('game', {
 
   getters: {
     node: (s) => (s.actId ? getNode(s.actId, s.nodeId) : null),
+    // 有整張畫面圖且檔案存在時，改顯示圖片、隱藏程式對話框；沒有圖則退回程式對話框
+    screenShown: (s) => !!s.screen && !resolveAsset(s.screen).missing,
     speaker() {
       return this.node?.type === 'dialogue' ? resolveSpeaker(this.node.speaker) : null
     },
@@ -79,9 +83,11 @@ export const useGameStore = defineStore('game', {
       this.goTo(target ?? defaultNext(this.actId, this.nodeId))
     },
 
+    // 節點可帶 screen 顯示整張畫面圖（不延續到下一個節點）；
     // 節點可帶 bg／char 改變畫面；
     // dialogue 未指定 char 時顯示說話者的立繪（說話者沒有立繪，例如路人，則隱藏）；narration 維持原畫面
     applyVisuals(node) {
+      this.screen = node.screen ?? ''
       if ('bg' in node) this.bg = node.bg ?? ''
       if ('char' in node) {
         this.char = node.char ?? ''

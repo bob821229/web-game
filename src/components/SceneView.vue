@@ -1,29 +1,34 @@
 <script setup>
 // 場景容器：背景層 → 立繪層 → UI 層（對話框、按鈕等由 slot 傳入）
-import { computed } from 'vue'
-import { assetUrl } from '../engine/assets.js'
+// bg／char 可填素材名稱（查 src/data/assets.json）或直接填路徑
+import AssetImage from './AssetImage.vue'
 
-const props = defineProps({
-  bg: { type: String, default: '' },     // 例：'bg/office.jpg'
-  char: { type: String, default: '' },   // 例：'char/alex.png'
+defineProps({
+  bg: { type: String, default: '' },     // 例：'office' 或 'bg/office.jpg'
+  char: { type: String, default: '' },   // 例：'char_alex' 或 'char/alex.png'
+  screen: { type: String, default: '' }, // 整張畫面圖，例：'01'
 })
-
-const bgUrl = computed(() => assetUrl(props.bg))
-const charUrl = computed(() => assetUrl(props.char))
 </script>
 
 <template>
   <div class="scene">
     <!-- 背景層 -->
     <div class="layer bg-layer">
-      <img v-if="bgUrl" :src="bgUrl" alt="" draggable="false" />
+      <AssetImage v-if="bg" :src="bg" kind="bg" />
     </div>
 
     <!-- 立繪層 -->
     <div class="layer char-layer">
       <transition name="fade">
-        <img v-if="charUrl" :key="charUrl" :src="charUrl" alt="" draggable="false" />
+        <div v-if="char" :key="char" class="char-slot">
+          <AssetImage :src="char" kind="char" />
+        </div>
       </transition>
+    </div>
+
+    <!-- 整張畫面層：蓋住背景與立繪 -->
+    <div v-if="screen" class="layer screen-layer">
+      <AssetImage :src="screen" kind="bg" />
     </div>
 
     <!-- UI 層 -->
@@ -44,21 +49,26 @@ const charUrl = computed(() => assetUrl(props.char))
   inset: 0;
 }
 
-.bg-layer img {
-  width: 100%;
-  height: 100%;
+.bg-layer {
   object-fit: cover;
 }
 
-.char-layer {
+.char-layer,
+.screen-layer {
   pointer-events: none;
 }
-.char-layer img {
+.screen-layer {
+  object-fit: contain;
+  background: #000;
+}
+.char-slot {
   position: absolute;
   right: 6%;
   bottom: 0;
   height: 96%;
+  aspect-ratio: 1 / 1.41;
   object-fit: contain;
+  object-position: bottom;
 }
 
 .fade-enter-active,
