@@ -24,7 +24,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <div class="closeup" @click="emit('advance')">
-    <div class="card" :class="{ paper: !hasImage() }">
+    <div class="card" :class="hasImage() ? 'photo' : 'paper'">
       <div v-if="hasImage()" class="image"><AssetImage :src="node.image" kind="item" /></div>
       <h3 v-if="node.title">{{ node.title }}</h3>
       <p v-for="(line, i) in node.lines ?? []" :key="i">{{ line }}</p>
@@ -54,6 +54,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   text-align: center;
   animation: pop 0.35s ease-out;
 }
+/* 有道具圖時：米白底，讓白底的道具圖自然融入 */
+.card.photo {
+  border: none;
+  background: #f6f2ea;
+  color: #3a2a1a;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+/* 色彩相乘：白底的道具圖會融入卡片底色，看不到方框 */
+.card.photo .image :deep(img) {
+  mix-blend-mode: multiply;
+}
 /* 沒有道具圖時：泛黃紙張樣式 */
 .card.paper {
   border: none;
@@ -64,7 +75,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   text-align: left;
 }
 .image {
-  height: 420px;
+  height: 360px;
   margin-bottom: 20px;
   object-fit: contain;
 }

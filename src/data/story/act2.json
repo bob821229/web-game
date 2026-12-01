@@ -166,8 +166,10 @@
           { "id": "document", "label": "桌面文件", "x": 19.5, "y": 9.7, "next": "a2_42" },
           { "id": "safe",     "label": "右上櫃子", "x": 23.7, "y": 7.0, "next": "a2_42_2", "markDone": false,
             "reveal": { "src": "43-3(2)", "dy": -4.34 } },
-          { "id": "ledger",   "label": "抽屜",     "x": 22.3, "y": 11.1, "next": "a2_s12_todo" },
-          { "id": "basement", "label": "大櫃子",   "x": 17.0, "y": 7.0, "next": "a2_s12_todo" }
+          { "id": "ledger",   "label": "抽屜",     "x": 22.3, "y": 11.1, "next": "a2_ledger",
+            "reveal": { "src": "抽屜開" } },
+          { "id": "basement", "label": "大櫃子",   "x": 17.0, "y": 8.0, "next": "a2_basement",
+            "reveal": { "src": "地下室入口" } }
         ],
         "grid": [
           "###########################",
@@ -197,7 +199,7 @@
     { "id": "a2_42", "type": "dialogue", "speaker": "bryer", "screen": "42",
       "text": "找到了。" },
 
-    { "id": "a2_42_doc", "type": "closeup", "screen": "42", "title": "文件",
+    { "id": "a2_42_doc", "type": "closeup", "screen": "42", "title": "文件", "image": "商會文件",
       "lines": ["金髓油　第77批", "原料：餐飲廢油", "處理方式：重新精煉"] },
 
     { "id": "a2_42_item", "type": "clue", "clueId": "document" },
@@ -225,10 +227,45 @@
     { "id": "a2_safe_open", "type": "scene", "sceneId": "office", "done": "safe" },
 
     { "id": "a2_safe_open_text", "type": "caption",
-      "lines": ["喀。", "保險箱打開了。"],
+      "lines": ["喀。", "保險箱打開了。"] },
+
+    { "id": "a2_blueprint", "type": "closeup", "title": "圖紙", "image": "圖紙",
+      "lines": ["保險箱裡放著一張圖紙。"] },
+
+    { "id": "a2_blueprint_item", "type": "clue", "clueId": "blueprint",
       "next": "a2_office" },
 
-    { "id": "a2_s12_todo", "type": "end",
-      "text": "（S11 到此為止：帳本與地下室於 S12 製作）" }
+    { "id": "a2_ledger", "type": "closeup", "title": "帳本", "image": "43-2（關上）",
+      "lines": [] },
+
+    { "id": "a2_ledger_open", "type": "closeup", "title": "帳本", "image": "43-2（打開）",
+      "lines": ["廢油收購 → 黑市商人 → 010 → 金髓油"] },
+
+    { "id": "a2_42_4", "type": "dialogue", "speaker": "alex", "screen": "42-4",
+      "text": "找到了。" },
+
+    { "id": "a2_ledger_item", "type": "clue", "clueId": "ledger" },
+
+    { "id": "a2_44", "type": "narration", "screen": "44",
+      "text": "（艾力克斯翻到最後一頁。）\n（上面有一個簽名。）" },
+
+    { "id": "a2_44_1", "type": "closeup", "title": "最後一頁", "image": "44-1",
+      "lines": [] },
+
+    { "id": "a2_45", "type": "dialogue", "speaker": "alex", "screen": "45",
+      "text": "……原來如此。" },
+
+    { "id": "a2_46", "type": "dialogue", "speaker": "bryer", "screen": "46",
+      "text": "梅烏斯？" },
+
+    { "id": "a2_47", "type": "dialogue", "speaker": "alex", "screen": "47",
+      "text": "這不是單純的黑心商人。" },
+
+    { "id": "a2_48", "type": "dialogue", "speaker": "alex", "screen": "48",
+      "text": "他是整條供應鏈的主人。",
+      "next": "a2_office" },
+
+    { "id": "a2_basement", "type": "end",
+      "text": "（發現地下室入口。第二幕到此結束，第三幕潛入黑心工廠於 S13 製作）" }
   ]
 }

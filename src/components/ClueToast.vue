@@ -38,6 +38,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 </template>
 
 <style scoped>
+/* 依「彈窗樣式參考.jpg」：半透明灰藍底、淡黃細框＋柔光、圖示無框、細明體字距拉開 */
 .toast {
   position: absolute;
   top: 56px;
@@ -45,36 +46,37 @@ onBeforeUnmount(() => clearTimeout(timer))
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 20px;
-  min-width: 420px;
-  padding: 16px 32px 16px 18px;
+  gap: 34px;
+  min-width: 600px;
+  padding: 20px 64px 20px 40px;
   transform: translateX(-50%);
-  border: 2px solid #f0d78c;
-  background: rgba(20, 10, 28, 0.9);
-  box-shadow: 0 0 24px rgba(240, 215, 140, 0.35);
+  border: 1.5px solid rgba(246, 234, 178, 0.9);
+  background: rgba(82, 84, 105, 0.62);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 28px 6px rgba(255, 238, 170, 0.35);
+  color: #fff;
+  font-family: 'Noto Serif TC', 'Songti TC', 'PMingLiU', 'MingLiU', serif;
   pointer-events: none;
 }
 .icon {
-  width: 88px;
-  height: 88px;
+  width: 110px;
+  height: 110px;
   flex: none;
-  overflow: hidden;
-  border-radius: 6px;
-  background: #000;
-  object-fit: cover;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
 }
 .label {
-  margin: 0 0 4px;
-  color: #f0d78c;
-  font-size: 22px;
-  letter-spacing: 0.2em;
+  margin: 0 0 8px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 24px;
+  letter-spacing: 0.12em;
 }
 .name {
   margin: 0;
   color: #fff;
-  font-size: 32px;
-  font-weight: bold;
-  letter-spacing: 0.08em;
+  font-size: 42px;
+  font-weight: 400;
+  letter-spacing: 0.35em;
 }
 
 .toast-enter-active,

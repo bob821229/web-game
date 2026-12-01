@@ -11,6 +11,10 @@
 //            markDone 為 false 時調查後不會自動完成（例如保險箱要密碼正確才算完成，由劇情的 scene 節點標記）
 //            reveal：兩段式調查。第一次調查只把物件換成另一張圖層（例如櫃門打開），第二次調查才進入劇情
 //                    { "src": "43-3(2)", "dy": -4.34 }：src 為與地圖同尺寸的圖層，dx／dy 為位移（格），用來對齊位置
+//                    from：{ dx, dy } 出現時從這個位移滑到最終位置（例如書櫃被推開的動畫）
+//                    cover：{ x, y, w, h }（格）在原位置畫出暗色階梯入口，蓋住底圖上原本的物件
+//                    block：{ x, y, w, h }（格）開啟後這塊區域不能走（例如移開後的書櫃）
+//                    box：{ x, y, w, h }（格）src 不是整張地圖大小時，指定圖層放在地圖上的位置與大小
 //   radius：可調查的距離（格），預設 2.2
 //   title、hint：畫面上方的標題與說明
 //   party：隊伍小人素材名稱，第一個是玩家控制的角色，其餘依序跟在後面（例：["1", "2", "3"]）；
@@ -119,11 +123,23 @@ function walkable(x, y) {
   const c = Math.floor(x)
   return grid.value[r]?.[c] === '.'
 }
+// 兩段式物件開啟後新增的阻擋區（例如移開後的書櫃）
+const blocks = computed(() =>
+  objects.value.filter((o) => o.reveal?.block && opened.value.includes(o.id)).map((o) => o.reveal.block),
+)
+function blocked(x, y) {
+  return blocks.value.some((b) => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h)
+}
+function canStandRaw(x, y, useBlocks) {
+  for (const [ox, oy] of [[-BODY, -BODY], [BODY, -BODY], [-BODY, BODY], [BODY, BODY]]) {
+    if (!walkable(x + ox, y + oy)) return false
+    if (useBlocks && blocked(x + ox, y + oy)) return false
+  }
+  return true
+}
+// 角色若剛好站在新出現的阻擋區裡，暫時忽略阻擋，讓他能走出來
 function canStand(x, y) {
-  return (
-    walkable(x - BODY, y - BODY) && walkable(x + BODY, y - BODY) &&
-    walkable(x - BODY, y + BODY) && walkable(x + BODY, y + BODY)
-  )
+  return canStandRaw(x, y, canStandRaw(pos.value.x, pos.value.y, true))
 }
 
 const VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }
@@ -246,7 +262,16 @@ const mapStyle = computed(() => {
   return { width: `${w}px`, height: `${h}px`, left: `${(STAGE_WIDTH - w) / 2}px`, top: `${(STAGE_HEIGHT - h) / 2}px` }
 })
 // 圖層與地圖同尺寸，dx／dy（格）用來校正圖層在檔案中的位置
-const revealStyle = (r) => ({ transform: `translate(${(r.dx ?? 0) * cell.value}px, ${(r.dy ?? 0) * cell.value}px)` })
+const revealStyle = (r) => ({
+  transform: `translate(${(r.dx ?? 0) * cell.value}px, ${(r.dy ?? 0) * cell.value}px)`,
+  '--from': `translate(${(r.from?.dx ?? r.dx ?? 0) * cell.value}px, ${(r.from?.dy ?? r.dy ?? 0) * cell.value}px)`,
+})
+const boxStyle = (b) => ({
+  left: `${b.x * cell.value}px`,
+  top: `${b.y * cell.value}px`,
+  width: `${b.w * cell.value}px`,
+  height: `${b.h * cell.value}px`,
+})
 
 // 小人：腳底踩在 (x, y + 0.3)，往上長 spriteH 格
 const spriteStyle = (m) => ({
@@ -282,9 +307,19 @@ const at = (x, y, size = 1) => ({
 
       <!-- 兩段式物件的圖層（例如櫃門打開） -->
       <template v-for="o in objects" :key="`reveal-${o.id}`">
-        <div v-if="o.reveal && opened.includes(o.id)" class="reveal" :style="revealStyle(o.reveal)">
-          <AssetImage :src="o.reveal.src" kind="item" />
-        </div>
+        <template v-if="o.reveal && opened.includes(o.id)">
+          <!-- 原位置露出的暗色入口（蓋住底圖上原本的物件） -->
+          <div v-if="o.reveal.cover" class="cover" :style="boxStyle(o.reveal.cover)">
+            <span class="stairs" aria-hidden="true"></span>
+          </div>
+          <div
+            class="reveal"
+            :class="{ slide: o.reveal.from, boxed: o.reveal.box }"
+            :style="o.reveal.box ? boxStyle(o.reveal.box) : revealStyle(o.reveal)"
+          >
+            <AssetImage :src="o.reveal.src" kind="item" />
+          </div>
+        </template>
       </template>
 
       <!-- 目前可調查物件的光圈（靠近時才出現） -->
@@ -354,6 +389,8 @@ const at = (x, y, size = 1) => ({
   position: absolute;
   inset: 0;
   overflow: hidden;
+  /* 自成圖層：小人依 y 座標排的前後層級只在地圖內比較，不會蓋過道具欄等介面 */
+  isolation: isolate;
   background: #0b0b0d;
   user-select: none;
   touch-action: none;
@@ -387,11 +424,43 @@ const at = (x, y, size = 1) => ({
 .reveal {
   position: absolute;
   inset: 0;
+}
+.reveal.boxed {
+  inset: auto;
+}
+.reveal {
   pointer-events: none;
   animation: reveal-in 0.45s ease-out;
 }
 @keyframes reveal-in {
   from { opacity: 0; filter: brightness(1.8); }
+}
+/* 滑開：從 --from 位置移到最終位置（例如書櫃被推開） */
+.reveal.slide {
+  animation: reveal-slide 1.1s cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+@keyframes reveal-slide {
+  from { transform: var(--from); }
+}
+/* 暗色階梯入口 */
+.cover {
+  position: absolute;
+  overflow: hidden;
+  border: 3px solid #2b2230;
+  background: radial-gradient(ellipse at 50% 30%, #1c1524 0%, #07050a 75%);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  animation: reveal-in 1.1s ease-out;
+}
+.stairs {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 22%;
+  bottom: 8%;
+  background: repeating-linear-gradient(to bottom, rgba(150, 120, 170, 0.35) 0 4px, transparent 4px 18px);
+  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
+  opacity: 0.8;
 }
 
 .sprite {

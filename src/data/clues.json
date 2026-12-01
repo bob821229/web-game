@@ -3,7 +3,7 @@
   "black_oil_bottle": {
     "kind": "item",
     "name": "黑色油脂小瓶",
-    "icon": "item/black_oil_bottle.webp",
+    "icon": "油脂小瓶",
     "desc": "委託人從一名患者家裡找到的小瓶子，裝著黑色油脂。瓶蓋上刻著「010」。"
   },
   "oil_film": {
@@ -27,7 +27,19 @@
   "document": {
     "kind": "item",
     "name": "商會文件",
-    "icon": "item/document.svg",
+    "icon": "商會文件",
     "desc": "商會辦公室桌上找到的文件。金髓油第77批，原料：餐飲廢油，處理方式：重新精煉。"
+  },
+  "blueprint": {
+    "kind": "item",
+    "name": "圖紙",
+    "icon": "圖紙",
+    "desc": "保險箱裡找到的圖紙。畫著書櫃上的獎盃雕像（標著「Switch」）與「Secret Passage」，角落署名 Maius。"
+  },
+  "ledger": {
+    "kind": "item",
+    "name": "商會帳本",
+    "icon": "帳本",
+    "desc": "商會辦公室抽屜裡的帳本。記載著：廢油收購 → 黑市商人 → 010 → 金髓油。最後一頁有梅烏斯的簽名。"
   }
 }

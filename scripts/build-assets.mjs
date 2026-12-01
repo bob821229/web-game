@@ -19,12 +19,19 @@ const IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp'])
 
 // 走動小人等「角色小圖」：裁掉四周透明邊，讓腳底對齊，並縮小成適合地圖的尺寸（高度 px）
 // 新增小人圖時，把檔名（不含副檔名）加到這裡
-const SPRITES = { 1: 480, 2: 480, 3: 480, 指紋: 300 }
+const SPRITES = {
+  1: 480, 2: 480, 3: 480, 指紋: 300,
+  // 道具圖（去背）：裁掉透明邊，圖示與特寫卡才會飽滿
+  油脂小瓶: 600, 商會文件: 600, 帳本: 600, 圖紙: 800,
+}
 
 // 只取原圖中的一塊（原圖大部分是空白時使用），座標為原圖像素
 // rotate：裁切後旋轉角度（順時針，度）
 // 保險箱輸入畫面：只裁出鍵盤面板，並轉成直立式（螢幕在上）；按鈕位置寫在 SafeCracker.vue，原圖若調整構圖需一起更新
 const CROPS = { 保險箱輸入畫面: { left: 1118, top: 366, width: 399, height: 305, rotate: 270 } }
+
+// 檔名含這些字的圖片是給開發參考用的（例：「彈窗樣式參考.jpg」），不打包進遊戲
+const SKIP_WORDS = ['參考']
 
 const forceAll = process.argv.includes('--all')
 
@@ -68,6 +75,7 @@ async function main() {
 
   const files = (await readdir(SRC_DIR))
     .filter((f) => IMAGE_EXT.has(path.extname(f).toLowerCase()))
+    .filter((f) => !SKIP_WORDS.some((w) => f.includes(w)))
     .sort((a, b) => a.localeCompare(b, 'zh-Hant', { numeric: true }))
 
   const manifest = {}
