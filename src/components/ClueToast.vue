@@ -5,7 +5,7 @@ import AssetImage from './AssetImage.vue'
 import { getClue, KIND_LABEL } from '../engine/clues.js'
 import { useGameStore } from '../stores/game.js'
 
-const SHOW_MS = 2800
+const SHOW_MS = 1800 // 提示顯示時間（毫秒），使用者 12/01 要求縮短（原 2800）
 
 const game = useGameStore()
 const visible = ref(false)

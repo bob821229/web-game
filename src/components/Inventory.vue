@@ -23,7 +23,8 @@ function close() {
 
 function onKey(e) {
   if (e.key === 'Escape') close()
-  if ([' ', 'Enter', 'Escape'].includes(e.key)) {
+  // 擋下會推進劇情或操作小遊戲（迷宮方向鍵）的按鍵
+  if ([' ', 'Enter', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'W', 'A', 'S', 'D'].includes(e.key)) {
     e.preventDefault()
     e.stopImmediatePropagation()
   }

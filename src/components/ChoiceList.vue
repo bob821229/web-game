@@ -44,6 +44,7 @@ function areaStyle(a) {
     <ul class="options">
       <li v-for="(opt, i) in options" :key="i">
         <button :class="{ tried: opt.flag && game.flags[opt.flag] }" @click="game.choose(opt)">
+          <span class="arrow" aria-hidden="true">▶</span>
           <span class="text">{{ opt.text }}</span>
           <span v-if="opt.flag && game.flags[opt.flag]" class="tag">已問過</span>
         </button>
@@ -115,6 +116,21 @@ function areaStyle(a) {
   border-color: rgba(255, 255, 255, 0.25);
   background: rgba(40, 30, 45, 0.85);
   color: rgba(255, 255, 255, 0.6);
+}
+.arrow {
+  margin-right: 14px;
+  color: #f0d78c;
+  font-size: 24px;
+  vertical-align: 2px;
+}
+.options button.tried .arrow {
+  color: rgba(240, 215, 140, 0.45);
+}
+.options button:hover .arrow {
+  animation: nudge 0.6s ease-in-out infinite alternate;
+}
+@keyframes nudge {
+  to { margin-right: 8px; margin-left: 6px; }
 }
 .tag {
   position: absolute;

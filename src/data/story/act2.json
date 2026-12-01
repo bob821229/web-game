@@ -110,7 +110,7 @@
 
     { "id": "a2_30", "type": "dialogue", "speaker": "bryer", "screen": "30",
       "text": "等等來買！\n（匆忙走掉）",
-      "next": "a2_end" },
+      "next": "a2_scene04" },
 
     { "id": "a2_31", "type": "narration", "screen": "31",
       "text": "（小販皺眉。）" },
@@ -122,7 +122,34 @@
       "text": "好的，謝謝。",
       "next": "a2_22" },
 
+    { "id": "a2_scene04", "type": "caption", "heading": "Scene 04｜追蹤送油工",
+      "lines": [] },
+
+    { "id": "a2_34", "type": "dialogue", "speaker": "noctua", "screen": "34",
+      "text": "那應該就是去商會的那個可疑馬車。" },
+
+    { "id": "a2_35", "type": "dialogue", "speaker": "bryer", "screen": "35",
+      "text": "開始跟蹤。" },
+
+    { "id": "a2_36", "type": "dialogue", "speaker": "alex", "screen": "36",
+      "text": "是追蹤！" },
+
+    { "id": "a2_37", "type": "dialogue", "speaker": "bryer", "screen": "37",
+      "text": "潛入成功！" },
+
+    { "id": "a2_38", "type": "caption", "screen": "38",
+      "lines": ["三人一路追蹤送貨馬車。", "蒸氣機械車穿過城市。", "最後進入一棟商會建築。"] },
+
+    { "id": "a2_39", "type": "dialogue", "speaker": "courier", "screen": "39",
+      "text": "X 最近好像有人發現異樣開始調查了。" },
+
+    { "id": "a2_40", "type": "dialogue", "speaker": "adrian", "screen": "40",
+      "text": "嗯。\n新的樣本出來了嗎？" },
+
+    { "id": "a2_41", "type": "narration", "screen": "41",
+      "text": "（送油工遞給艾德里安）" },
+
     { "id": "a2_end", "type": "end",
-      "text": "（S8 到此為止，接下來 Scene 04 追蹤送油工於 S9 製作）" }
+      "text": "（S9 到此為止，接下來潛入商會於 S10 製作）" }
   ]
 }

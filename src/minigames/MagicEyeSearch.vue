@@ -89,8 +89,6 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
       ？
     </span>
 
-    <!-- 魔眼啟動指示 -->
-    <div class="eye-indicator"><AssetImage src="魔眼圖" kind="item" /></div>
 
     <!-- 提示按鈕：亮＝可使用，暗＝冷卻中 -->
     <button class="hint-btn" :disabled="!hintReady || done" aria-label="提示" @click.stop="useHint">
@@ -169,23 +167,6 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   text-shadow: 0 0 8px #000;
   pointer-events: none;
   animation: miss 0.7s ease-out forwards;
-}
-
-.eye-indicator {
-  position: absolute;
-  top: 44px;
-  left: 16px;
-  width: 90px;
-  height: 90px;
-  overflow: hidden;
-  border-radius: 50%;
-  object-fit: cover;
-  pointer-events: none;
-  animation: pulse 2s ease-in-out infinite;
-}
-/* 原圖眼睛只佔中間一圈，放大裁成圓形徽章 */
-.eye-indicator :deep(img) {
-  transform: scale(1.75);
 }
 
 .hint-btn {
@@ -318,9 +299,5 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   30% { transform: translate(-50%, -50%) scale(1.1) rotate(-8deg); }
   60% { transform: translate(-50%, -50%) scale(1) rotate(8deg); }
   100% { opacity: 0; transform: translate(-50%, -70%) scale(1); }
-}
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 4px 1px rgba(120, 170, 255, 0.4); }
-  50% { box-shadow: 0 0 18px 4px rgba(120, 170, 255, 0.9); }
 }
 </style>
