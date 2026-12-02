@@ -268,7 +268,6 @@
 
     { "id": "a2_48_end", "type": "jump", "bgm": "", "next": "a2_office" },
 
-    { "id": "a2_basement", "type": "end",
-      "text": "（發現地下室入口。第二幕到此結束，第三幕潛入黑心工廠於 S13 製作）" }
+    { "id": "a2_basement", "type": "jump", "next": "act3" }
   ]
 }

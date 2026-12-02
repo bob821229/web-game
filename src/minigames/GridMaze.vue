@@ -8,7 +8,9 @@
 //   goalLabel：終點標示文字（例：「商會」）
 //   doneText：抵達終點時顯示的文字
 //   theme：street（城市街道，預設）｜factory（工廠地下）
+//   avatar：玩家角色的素材名稱（例："1" 艾力克斯走動小人）；沒填時以「偵」字圓形標記代替
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import AssetImage from '../components/AssetImage.vue'
 
 const props = defineProps({ params: { type: Object, default: () => ({}) } })
 const emit = defineEmits(['finish'])
@@ -145,7 +147,10 @@ const tokenStyle = (p) => ({
 
           <!-- 玩家 -->
           <div class="token player" :style="tokenStyle(pos)">
-            <span :key="bump" class="avatar" :class="[facing, { bump: bump > 0 }]">偵</span>
+            <span v-if="params.avatar" :key="bump" class="sprite" :class="[facing, { bump: bump > 0 }]">
+              <AssetImage :src="params.avatar" kind="char" />
+            </span>
+            <span v-else :key="bump" class="avatar" :class="[facing, { bump: bump > 0 }]">偵</span>
           </div>
         </div>
       </div>
@@ -201,7 +206,7 @@ const tokenStyle = (p) => ({
 }
 
 header {
-  padding: 22px 40px 6px;
+  padding: 22px 40px 6px 112px; /* 左上角留給靜音按鈕 */
 }
 h2 {
   margin: 0;
@@ -275,6 +280,27 @@ header p {
   font-size: 24px;
   font-weight: bold;
   box-shadow: 0 0 14px rgba(127, 224, 214, 0.8);
+}
+/* 走動小人：比格子高一些，腳底對齊格子下緣；面向左時左右翻轉 */
+.sprite {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 150%;
+  margin-top: -50%;
+  filter: drop-shadow(0 0 8px rgba(255, 155, 61, 0.7));
+}
+.sprite :deep(img) {
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+}
+.sprite.left :deep(img) {
+  transform: scaleX(-1);
+}
+.sprite.bump {
+  animation: bump 0.25s ease-in-out;
 }
 .avatar.bump {
   animation: bump 0.25s ease-in-out;

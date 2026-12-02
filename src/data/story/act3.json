@@ -1,0 +1,80 @@
+{
+  "act": "act3",
+  "title": "第三幕 潛入黑心工廠（劇本：docs/劇情對話詳細.pdf）",
+  "nodes": [
+    { "id": "a3_title", "type": "caption", "heading": "第三幕",
+      "lines": ["潛入黑心工廠"] },
+
+    { "id": "a3_intro", "type": "caption",
+      "lines": ["三人跟著帳本上的座標，", "走下書櫃前的地下入口。"] },
+
+    { "id": "a3_gate", "type": "caption",
+      "lines": ["鐵門緩緩打開。", "巨大機械管線映入眼簾。"] },
+
+    { "id": "a3_line1", "type": "caption", "heading": "生產線",
+      "lines": ["① 回收餐廳廢油", "大量黑色廢油倒入巨大容器。"] },
+
+    { "id": "a3_line2", "type": "caption", "heading": "生產線",
+      "lines": ["② 加入強鹼洗色", "黑油變成金黃色。"] },
+
+    { "id": "a3_line3", "type": "caption", "heading": "生產線",
+      "lines": ["③ 高溫重複加熱", "油液冒出大量黑煙。"] },
+
+    { "id": "a3_line4", "type": "caption", "heading": "生產線",
+      "lines": ["④ 裝入金髓油鐵桶"] },
+
+    { "id": "a3_line5", "type": "caption", "heading": "生產線",
+      "lines": ["⑤ 檢驗官蓋章", "「合格。」"] },
+
+    { "id": "a3_50", "type": "narration", "char": "char_noctua",
+      "text": "（諾克圖婭瞪大眼睛。）" },
+
+    { "id": "a3_50_1", "type": "dialogue", "speaker": "noctua",
+      "text": "……他們把廢油洗乾淨，就拿來賣？" },
+
+    { "id": "a3_50_2", "type": "dialogue", "speaker": "alex",
+      "text": "不是洗乾淨。" },
+
+    { "id": "a3_50_3", "type": "narration", "char": "",
+      "text": "（鏡頭特寫油桶。）" },
+
+    { "id": "a3_50_4", "type": "dialogue", "speaker": "alex",
+      "text": "只是讓它看起來乾淨。" },
+
+    { "id": "a3_adrian", "type": "caption",
+      "lines": ["遠處傳來腳步聲。", "咚。", "咚。", "白袍男人從陰影走出。"] },
+
+    { "id": "a3_51", "type": "dialogue", "speaker": "adrian",
+      "text": "說得很準確。" },
+
+    { "id": "a3_51_1", "type": "narration",
+      "text": "（三人立刻警戒。）" },
+
+    { "id": "a3_52", "type": "dialogue", "speaker": "alex",
+      "text": "你是誰？" },
+
+    { "id": "a3_52_1", "type": "narration", "char": "char_adrian",
+      "text": "（艾德里安看著生產線。）" },
+
+    { "id": "a3_53", "type": "dialogue", "speaker": "bryer",
+      "text": "醫生為什麼會出現在這裡？" },
+
+    { "id": "a3_53_1", "type": "narration", "char": "char_adrian",
+      "text": "（艾德里安微笑。）" },
+
+    { "id": "a3_54", "type": "dialogue", "speaker": "adrian",
+      "text": "因為我比任何人都清楚——" },
+
+    { "id": "a3_54_1", "type": "narration",
+      "text": "（他看向那些油桶。）" },
+
+    { "id": "a3_55", "type": "dialogue", "speaker": "adrian",
+      "text": "吃下去之後，會發生什麼。" },
+
+    { "id": "a3_black", "type": "caption",
+      "lines": ["畫面切黑。"] },
+
+    { "id": "a3_end", "type": "end",
+      "text": "（第三幕到此結束，第四幕調查病因於 S14 製作）" }
+  ]
+}
