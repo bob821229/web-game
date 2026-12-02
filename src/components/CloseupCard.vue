@@ -62,6 +62,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   box-shadow: 0 0 28px 6px rgba(255, 238, 170, 0.35);
   color: #fff;
 }
+/* 字體與「獲得道具」提示相同：細明體、字距拉開 */
+.card.photo {
+  font-family: 'Noto Serif TC', 'Songti TC', 'PMingLiU', 'MingLiU', serif;
+}
+.card.photo h3 {
+  font-weight: 400;
+  letter-spacing: 0.35em;
+}
+.card.photo p {
+  letter-spacing: 0.12em;
+}
 .card.photo .image :deep(img) {
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
 }

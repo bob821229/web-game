@@ -12,6 +12,14 @@ const DEFAULT_SFX_VOLUME = 0.8
 const FADE_SEC = 1.2
 
 let ctx = null
+let master = null // 總音量（靜音用），所有聲音都接到這裡
+const MUTE_KEY = 'web-game:muted'
+let muted = false
+try {
+  muted = localStorage.getItem(MUTE_KEY) === '1'
+} catch {
+  // 無痕模式等無法存取時，預設有聲音
+}
 const buffers = new Map() // url → Promise<AudioBuffer>
 let bgm = null // { name, source, gain }
 let bgmWanted = '' // 目前應該播放的 BGM（載入中切換時用來判斷是否作廢）
@@ -21,6 +29,9 @@ function getCtx() {
     const AC = window.AudioContext ?? window.webkitAudioContext
     if (!AC) return null
     ctx = new AC()
+    master = ctx.createGain()
+    master.gain.value = muted ? 0 : 1
+    master.connect(ctx.destination)
   }
   return ctx
 }
@@ -85,7 +96,7 @@ export async function playBgm(name) {
     source.loop = true
     const gain = c.createGain()
     gain.gain.value = 0
-    source.connect(gain).connect(c.destination)
+    source.connect(gain).connect(master)
     source.start()
     fadeTo(gain, BGM_VOLUME[name] ?? DEFAULT_BGM_VOLUME)
     bgm = { name, source, gain }
@@ -104,7 +115,7 @@ export async function playSfx(name, { maxSec } = {}) {
     source.buffer = buffer
     const gain = c.createGain()
     gain.gain.value = SFX_VOLUME[name] ?? DEFAULT_SFX_VOLUME
-    source.connect(gain).connect(c.destination)
+    source.connect(gain).connect(master)
     source.start()
     if (maxSec && maxSec < buffer.duration) {
       const end = c.currentTime + maxSec
@@ -120,4 +131,18 @@ export async function playSfx(name, { maxSec } = {}) {
 // 先下載解碼，之後播放不延遲（例如保險箱小遊戲開始時預先載入警報聲）
 export function preloadSfx(name) {
   if (getCtx()) load(sfxUrl(name)).catch(() => {})
+}
+
+// 靜音切換：記在瀏覽器裡，下次開啟仍維持
+export function isMuted() {
+  return muted
+}
+export function setMuted(value) {
+  muted = !!value
+  try {
+    localStorage.setItem(MUTE_KEY, muted ? '1' : '0')
+  } catch {
+    // 無法儲存時只影響這次遊玩
+  }
+  if (master) fadeTo(master, muted ? 0 : 1, 0.15)
 }

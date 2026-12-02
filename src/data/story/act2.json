@@ -169,6 +169,7 @@
           { "id": "ledger",   "label": "抽屜",     "x": 22.3, "y": 11.1, "next": "a2_ledger",
             "reveal": { "src": "抽屜開" } },
           { "id": "basement", "label": "大櫃子",   "x": 17.0, "y": 8.0, "next": "a2_basement",
+            "idle": { "src": "43-4(2)" },
             "reveal": { "src": "地下室入口" } }
         ],
         "grid": [

@@ -13,6 +13,7 @@ import Inventory from './components/Inventory.vue'
 import SkipButton from './components/SkipButton.vue'
 import ChoiceList from './components/ChoiceList.vue'
 import CloseupCard from './components/CloseupCard.vue'
+import MuteButton from './components/MuteButton.vue'
 import { useGameStore } from './stores/game.js'
 import { enterFullscreen } from './engine/fullscreen.js'
 import { playBgm, unlockAudio } from './engine/audio.js'
@@ -79,13 +80,16 @@ const isScreenOnly = computed(
         {{ game.actId }}:{{ game.nodeId }}｜{{ game.node?.type }}｜線索：{{ game.clues.join('、') || '無' }}
       </div>
     </SceneView>
+
+    <!-- 靜音按鈕：標題畫面與遊戲中都顯示 -->
+    <MuteButton />
   </GameStage>
 </template>
 
 <style scoped>
 .dev-info {
   position: absolute;
-  left: 12px;
+  left: 104px; /* 避開左上角靜音按鈕 */
   top: 12px;
   padding: 4px 10px;
   background: rgba(0, 0, 0, 0.6);

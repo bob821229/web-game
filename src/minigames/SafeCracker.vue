@@ -174,7 +174,7 @@ const LABEL = { del: '←', ok: '✓' }
 
 .info {
   position: absolute;
-  left: 60px;
+  left: 112px; /* 左上角留給靜音按鈕 */
   top: 34px;
 }
 .info h2 {

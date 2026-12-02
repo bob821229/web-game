@@ -15,6 +15,8 @@
 //                    cover：{ x, y, w, h }（格）在原位置畫出暗色階梯入口，蓋住底圖上原本的物件
 //                    block：{ x, y, w, h }（格）開啟後這塊區域不能走（例如移開後的書櫃）
 //                    box：{ x, y, w, h }（格）src 不是整張地圖大小時，指定圖層放在地圖上的位置與大小
+//            idle：開啟前疊在地圖上的圖層（與地圖同尺寸，可帶 dx／dy），reveal 觸發後換成 reveal 圖層
+//                  例：{ "src": "43-4(2)" } 書櫃上的雕像在入口開啟前比「讚」手勢
 //   radius：可調查的距離（格），預設 2.2
 //   title、hint：畫面上方的標題與說明
 //   party：隊伍小人素材名稱，第一個是玩家控制的角色，其餘依序跟在後面（例：["1", "2", "3"]）；
@@ -305,6 +307,13 @@ const at = (x, y, size = 1) => ({
         <span v-for="o in objects" :key="o.id" class="debug-obj" :style="at(o.x, o.y, radius * 2)">{{ o.label }}</span>
       </template>
 
+      <!-- 開啟前的圖層（例如書櫃雕像手勢），開啟後換成 reveal 圖層 -->
+      <template v-for="o in objects" :key="`idle-${o.id}`">
+        <div v-if="o.idle && !opened.includes(o.id)" class="idle" :style="revealStyle(o.idle)">
+          <AssetImage :src="o.idle.src" kind="item" />
+        </div>
+      </template>
+
       <!-- 兩段式物件的圖層（例如櫃門打開） -->
       <template v-for="o in objects" :key="`reveal-${o.id}`">
         <template v-if="o.reveal && opened.includes(o.id)">
@@ -421,9 +430,13 @@ const at = (x, y, size = 1) => ({
   font-weight: bold;
   box-shadow: 0 0 12px rgba(127, 224, 214, 0.9), 0 4px 6px rgba(0, 0, 0, 0.6);
 }
-.reveal {
+.reveal,
+.idle {
   position: absolute;
   inset: 0;
+}
+.idle {
+  pointer-events: none;
 }
 .reveal.boxed {
   inset: auto;
@@ -536,7 +549,7 @@ const at = (x, y, size = 1) => ({
 
 .info {
   position: absolute;
-  left: 76px;
+  left: 112px; /* 左上角留給靜音按鈕 */
   top: 34px;
   color: #fff;
   pointer-events: none;
