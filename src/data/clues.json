@@ -2,7 +2,7 @@
   "_說明": "線索／道具定義。kind：item＝道具、clue＝線索。icon 填素材名稱（npm run assets 的檔名）或 public/assets/ 下的路徑。劇情用 { \"type\": \"clue\", \"clueId\": \"black_oil_bottle\" } 取得。",
   "black_oil_bottle": {
     "kind": "item",
-    "name": "黑色油脂小瓶",
+    "name": "油脂小瓶",
     "icon": "油脂小瓶",
     "desc": "委託人從一名患者家裡找到的小瓶子，裝著黑色油脂。瓶蓋上刻著「010」。"
   },
