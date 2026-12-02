@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import GameStage from './components/GameStage.vue'
 import SceneView from './components/SceneView.vue'
 import DialogueBox from './components/DialogueBox.vue'
@@ -15,14 +15,18 @@ import ChoiceList from './components/ChoiceList.vue'
 import CloseupCard from './components/CloseupCard.vue'
 import { useGameStore } from './stores/game.js'
 import { enterFullscreen } from './engine/fullscreen.js'
+import { playBgm, unlockAudio } from './engine/audio.js'
 
 const game = useGameStore()
+// 背景音樂跟著劇情節點的 bgm 切換；回到標題畫面時停止
+watch(() => game.bgm, (name) => playBgm(name), { immediate: true })
 // 開發測試：網址加 ?start=act1:t_005 可略過標題畫面，直接從指定節點開始
 const startParam = new URLSearchParams(window.location.search).get('start')
 if (startParam) game.start(startParam)
 
 // 開始遊戲：手機（Android／iPad）同時進入全螢幕並鎖定橫向
 function onStart() {
+  unlockAudio()
   enterFullscreen()
   game.start()
 }

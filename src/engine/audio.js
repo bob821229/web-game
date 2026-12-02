@@ -1,0 +1,123 @@
+// 音效引擎：背景音樂（BGM）與音效（SFX）
+// 使用 Web Audio API：iPhone Safari 無法用 <audio>.volume 調音量，改用 GainNode 才能淡入淡出、個別調整音量；
+// BGM 以 AudioBuffer 循環播放，接回開頭時不會有空隙。
+// 檔案來源：npm run audio 產生的 public/assets/audio/bgm/*.mp3、sfx/*.mp3（檔名不含副檔名即為名稱）
+import { assetUrl } from './assets.js'
+
+// 各檔案音量（0～1）：原始素材大小聲不一，在這裡個別調整到差不多
+const BGM_VOLUME = { 偵探社: 0.55, 市場: 0.55, 保險箱: 0.38, 晚宴: 0.42, 戰鬥: 0.42 }
+const SFX_VOLUME = { 警報聲: 0.45, 油泥怪物: 0.3, 錘子: 1, 主角攻擊音效: 0.8, 紫色護目鏡那隻: 0.6 }
+const DEFAULT_BGM_VOLUME = 0.5
+const DEFAULT_SFX_VOLUME = 0.8
+const FADE_SEC = 1.2
+
+let ctx = null
+const buffers = new Map() // url → Promise<AudioBuffer>
+let bgm = null // { name, source, gain }
+let bgmWanted = '' // 目前應該播放的 BGM（載入中切換時用來判斷是否作廢）
+
+function getCtx() {
+  if (!ctx) {
+    const AC = window.AudioContext ?? window.webkitAudioContext
+    if (!AC) return null
+    ctx = new AC()
+  }
+  return ctx
+}
+
+// 手機瀏覽器必須在玩家點擊後才能出聲：在第一次點擊（例如「開始遊戲」）時呼叫
+export function unlockAudio() {
+  const c = getCtx()
+  if (c && c.state !== 'running') c.resume().catch(() => {})
+}
+// 任何點擊／觸控都順便解鎖（例如用 ?start= 直接進入時）
+for (const type of ['pointerdown', 'touchend', 'keydown']) {
+  window.addEventListener(type, unlockAudio, { capture: true, passive: true })
+}
+
+function load(url) {
+  if (!buffers.has(url)) {
+    const p = fetch(url)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`)
+        return r.arrayBuffer()
+      })
+      // Safari 舊版只支援 callback 形式
+      .then((data) => new Promise((ok, ng) => getCtx().decodeAudioData(data, ok, ng)))
+    p.catch(() => buffers.delete(url)) // 失敗時下次可重試
+    buffers.set(url, p)
+  }
+  return buffers.get(url)
+}
+
+const bgmUrl = (name) => assetUrl(`audio/bgm/${name}.mp3`)
+const sfxUrl = (name) => assetUrl(`audio/sfx/${name}.mp3`)
+
+function fadeTo(gain, value, sec = FADE_SEC) {
+  const now = ctx.currentTime
+  gain.gain.cancelScheduledValues(now)
+  gain.gain.setValueAtTime(gain.gain.value, now)
+  gain.gain.linearRampToValueAtTime(value, now + sec)
+}
+
+function stopBgmNow(sec = FADE_SEC) {
+  if (!bgm) return
+  const { source, gain } = bgm
+  fadeTo(gain, 0, sec)
+  source.stop(ctx.currentTime + sec + 0.05)
+  bgm = null
+}
+
+// 切換背景音樂：name 為空字串／null 時淡出停止；與目前相同則不動作（不會從頭播）
+export async function playBgm(name) {
+  name = name || ''
+  bgmWanted = name
+  const c = getCtx()
+  if (!c) return
+  if (bgm?.name === name) return
+  stopBgmNow()
+  if (!name) return
+  try {
+    const buffer = await load(bgmUrl(name))
+    if (bgmWanted !== name || bgm?.name === name) return // 載入期間已切到別首
+    const source = c.createBufferSource()
+    source.buffer = buffer
+    source.loop = true
+    const gain = c.createGain()
+    gain.gain.value = 0
+    source.connect(gain).connect(c.destination)
+    source.start()
+    fadeTo(gain, BGM_VOLUME[name] ?? DEFAULT_BGM_VOLUME)
+    bgm = { name, source, gain }
+  } catch (e) {
+    console.warn(`[音效] 背景音樂「${name}」載入失敗：${bgmUrl(name)}`, e)
+  }
+}
+
+// 播放音效；maxSec：最多播放幾秒（到時淡出），未指定則播完整個檔案
+export async function playSfx(name, { maxSec } = {}) {
+  const c = getCtx()
+  if (!c) return
+  try {
+    const buffer = await load(sfxUrl(name))
+    const source = c.createBufferSource()
+    source.buffer = buffer
+    const gain = c.createGain()
+    gain.gain.value = SFX_VOLUME[name] ?? DEFAULT_SFX_VOLUME
+    source.connect(gain).connect(c.destination)
+    source.start()
+    if (maxSec && maxSec < buffer.duration) {
+      const end = c.currentTime + maxSec
+      gain.gain.setValueAtTime(gain.gain.value, end - 0.5)
+      gain.gain.linearRampToValueAtTime(0, end)
+      source.stop(end + 0.05)
+    }
+  } catch (e) {
+    console.warn(`[音效] 音效「${name}」載入失敗：${sfxUrl(name)}`, e)
+  }
+}
+
+// 先下載解碼，之後播放不延遲（例如保險箱小遊戲開始時預先載入警報聲）
+export function preloadSfx(name) {
+  if (getCtx()) load(sfxUrl(name)).catch(() => {})
+}

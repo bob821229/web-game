@@ -54,16 +54,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   text-align: center;
   animation: pop 0.35s ease-out;
 }
-/* 有道具圖時：米白底，讓白底的道具圖自然融入 */
+/* 有道具圖時：與「獲得道具」提示（ClueToast.vue）同樣式：半透明灰藍底、淡黃細框＋柔光、白字（道具圖皆為去背，見 scripts/build-assets.mjs 的 SPRITES、WHITE_BG） */
 .card.photo {
-  border: none;
-  background: #f6f2ea;
-  color: #3a2a1a;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  border: 1.5px solid rgba(246, 234, 178, 0.9);
+  background: rgba(82, 84, 105, 0.62);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 28px 6px rgba(255, 238, 170, 0.35);
+  color: #fff;
 }
-/* 色彩相乘：白底的道具圖會融入卡片底色，看不到方框 */
 .card.photo .image :deep(img) {
-  mix-blend-mode: multiply;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
 }
 /* 沒有道具圖時：泛黃紙張樣式 */
 .card.paper {

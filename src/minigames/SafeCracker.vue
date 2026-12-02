@@ -9,6 +9,7 @@
 //   dolls：玩偶輪播的素材（預設 ["保險箱", "保險箱2"]）
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import AssetImage from '../components/AssetImage.vue'
+import { playSfx, preloadSfx } from '../engine/audio.js'
 
 const props = defineProps({ params: { type: Object, default: () => ({}) } })
 const emit = defineEmits(['finish'])
@@ -61,6 +62,7 @@ function submit() {
     later(() => emit('finish', true), 1600)
   } else {
     state.value = 'alarm'
+    playSfx('警報聲', { maxSec: 5 }) // 響到黑屏字幕「警報響起！」期間後淡出
     later(() => emit('finish', false), 2000)
   }
 }
@@ -75,6 +77,7 @@ function onKey(e) {
 }
 
 onMounted(() => {
+  preloadSfx('警報聲')
   window.addEventListener('keydown', onKey)
   dollTimer = setInterval(() => (dollFrame.value = (dollFrame.value + 1) % dolls.value.length), 650)
 })

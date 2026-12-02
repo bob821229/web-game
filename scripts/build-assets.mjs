@@ -23,12 +23,24 @@ const SPRITES = {
   1: 480, 2: 480, 3: 480, 指紋: 300,
   // 道具圖（去背）：裁掉透明邊，圖示與特寫卡才會飽滿
   油脂小瓶: 600, 商會文件: 600, 帳本: 600, 圖紙: 800,
+  // 線索圖示：原圖四周透明區域過大，裁掉後圖示才不會顯得太小
+  '09-2': 600,
 }
+
+// 邊緣有大片淡淡羽化的圖：裁切時忽略不透明度低於此值（0～255）的像素，只保留看得見的部分
+const TRIM_ALPHA = { '09-2': 20 }
 
 // 只取原圖中的一塊（原圖大部分是空白時使用），座標為原圖像素
 // rotate：裁切後旋轉角度（順時針，度）
 // 保險箱輸入畫面：只裁出鍵盤面板，並轉成直立式（螢幕在上）；按鈕位置寫在 SafeCracker.vue，原圖若調整構圖需一起更新
 const CROPS = { 保險箱輸入畫面: { left: 1118, top: 366, width: 399, height: 305, rotate: 270 } }
+
+// 白底圖去背：從圖片四邊往內，把相連的近白色像素改為透明（被線條圍住的白色，例如書頁，會保留）
+// 用在特寫卡等有底色的地方，避免出現白色方框
+const WHITE_BG = new Set(['43-2（打開）', '44-1'])
+
+// 動畫只播放一次、停在最後一格（不循環）；其他動畫預設無限循環
+const ANIM_ONCE = new Set(['07-1'])
 
 // 檔名含這些字的圖片是給開發參考用的（例：「彈窗樣式參考.jpg」），不打包進遊戲
 const SKIP_WORDS = ['參考']
@@ -41,8 +53,33 @@ async function isUpToDate(src, out) {
   return o.mtimeMs >= s.mtimeMs
 }
 
-async function convertSprite(src, out, height) {
-  const trimmed = await sharp(src).trim({ threshold: 1 }).png().toBuffer()
+// 依不透明度找出可見範圍（外圍留 2% 邊距，保留柔邊）
+async function alphaBox(src, minAlpha) {
+  const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  const { width: w, height: h } = info
+  let x0 = w, y0 = h, x1 = -1, y1 = -1
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (data[(y * w + x) * 4 + 3] > minAlpha) {
+        if (x < x0) x0 = x
+        if (x > x1) x1 = x
+        if (y < y0) y0 = y
+        if (y > y1) y1 = y
+      }
+    }
+  }
+  if (x1 < 0) return null
+  const pad = Math.round(Math.max(x1 - x0, y1 - y0) * 0.02)
+  const left = Math.max(0, x0 - pad)
+  const top = Math.max(0, y0 - pad)
+  return { left, top, width: Math.min(w, x1 + pad + 1) - left, height: Math.min(h, y1 + pad + 1) - top }
+}
+
+async function convertSprite(src, out, height, name) {
+  const box = name in TRIM_ALPHA ? await alphaBox(src, TRIM_ALPHA[name]) : null
+  const trimmed = box
+    ? await sharp(src).extract(box).png().toBuffer()
+    : await sharp(src).trim({ threshold: 1 }).png().toBuffer()
   await sharp(trimmed).resize({ height, withoutEnlargement: true }).webp({ quality: 88 }).toFile(out)
   return false
 }
@@ -53,13 +90,37 @@ async function convertCrop(src, out, { rotate = 0, ...area }) {
   return false
 }
 
-async function convert(src, out) {
+async function convertWhiteBg(src, out) {
+  const { data, info } = await sharp(src)
+    .resize({ width: MAX_SIZE, height: MAX_SIZE, fit: 'inside', withoutEnlargement: true })
+    .ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  const { width: w, height: h } = info
+  const isWhite = (i) => data[i * 4 + 3] === 0 || (data[i * 4] >= 240 && data[i * 4 + 1] >= 240 && data[i * 4 + 2] >= 240)
+  const seen = new Uint8Array(w * h)
+  const stack = []
+  const push = (i) => { if (!seen[i] && isWhite(i)) { seen[i] = 1; stack.push(i) } }
+  for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x) }
+  for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1) }
+  while (stack.length) {
+    const i = stack.pop()
+    data[i * 4 + 3] = 0
+    const x = i % w
+    if (x > 0) push(i - 1)
+    if (x < w - 1) push(i + 1)
+    if (i >= w) push(i - w)
+    if (i < w * (h - 1)) push(i + w)
+  }
+  await sharp(data, { raw: { width: w, height: h, channels: 4 } }).webp({ quality: QUALITY }).toFile(out)
+  return false
+}
+
+async function convert(src, out, name) {
   const meta = await sharp(src, { animated: true }).metadata()
   const animated = (meta.pages ?? 1) > 1
   const size = animated ? MAX_SIZE_ANIM : MAX_SIZE
   await sharp(src, { animated })
     .resize({ width: size, height: size, fit: 'inside', withoutEnlargement: true })
-    .webp({ quality: animated ? 70 : QUALITY, effort: animated ? 2 : 4 })
+    .webp({ quality: animated ? 70 : QUALITY, effort: animated ? 2 : 4, ...(ANIM_ONCE.has(name) && { loop: 1 }) })
     .toFile(out)
   return animated
 }
@@ -94,9 +155,10 @@ async function main() {
     }
     try {
       const animated =
-        name in SPRITES ? await convertSprite(src, out, SPRITES[name])
+        name in SPRITES ? await convertSprite(src, out, SPRITES[name], name)
         : name in CROPS ? await convertCrop(src, out, CROPS[name])
-        : await convert(src, out)
+        : WHITE_BG.has(name) ? await convertWhiteBg(src, out)
+        : await convert(src, out, name)
       const [s, o] = await Promise.all([stat(src), stat(out)])
       console.log(`✓ ${file}${animated ? '（動畫）' : ''}  ${kb(s.size)} → ${kb(o.size)}`)
       made++

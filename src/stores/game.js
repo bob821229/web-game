@@ -16,6 +16,7 @@ export const useGameStore = defineStore('game', {
     bg: '',
     char: '',
     screen: '',     // 整張畫面圖（背景＋角色＋台詞都畫好的圖），只在該節點顯示
+    bgm: '',        // 目前的背景音樂名稱（延續到下一個帶 bgm 的節點為止）
     clues: [],      // 已取得線索／道具 id
     lastClue: null, // 最近取得的線索（ClueToast 提示用）
     clueSeq: 0,     // 每取得一次 +1，讓提示可重複觸發
@@ -54,6 +55,7 @@ export const useGameStore = defineStore('game', {
           this.nodeId = nodeId
           const node = getNode(actId, nodeId)
           this.applyVisuals(node)
+          this.applyAudio(node)
 
           if (!AUTO_TYPES.has(node.type)) return
           if (node.type === 'clue') this.addClue(node.clueId)
@@ -90,6 +92,7 @@ export const useGameStore = defineStore('game', {
         let nodeId = this.nodeId
         for (let step = 0; step < MAX_AUTO_STEPS; step++) {
           const cur = getNode(actId, nodeId)
+          this.applyAudio(cur) // 跳過的字幕若有切換音樂，仍要套用
           if (cur.skipTo) return this.goTo(cur.skipTo)
           if (cur.type === 'clue') this.addClue(cur.clueId)
           else if (cur.type === 'scene') this.applySceneNode(cur)
@@ -128,6 +131,12 @@ export const useGameStore = defineStore('game', {
       } else if (node.type === 'dialogue') {
         this.char = resolveSpeaker(node.speaker).sprite ?? ''
       }
+    },
+
+    // 節點可帶 bgm 切換背景音樂（名稱為 public/assets/audio/bgm 的檔名），延續到下一個帶 bgm 的節點；
+    // "bgm": "" 表示淡出停止
+    applyAudio(node) {
+      if ('bgm' in node) this.bgm = node.bgm ?? ''
     },
 
     addClue(id) {

@@ -2,7 +2,7 @@
   "act": "act2",
   "title": "第二幕 委託開始（編號 01 起為整張畫面圖，劇本：docs/劇情對話詳細.pdf）",
   "nodes": [
-    { "id": "a2_01", "type": "dialogue", "speaker": "client", "screen": "01",
+    { "id": "a2_01", "type": "dialogue", "speaker": "client", "screen": "01", "bgm": "偵探社",
       "text": "我想請你們幫忙調查金髓油。" },
 
     { "id": "a2_02_item", "type": "clue", "clueId": "black_oil_bottle" },
@@ -64,7 +64,7 @@
     { "id": "a2_17", "type": "dialogue", "speaker": "alex", "screen": "17",
       "text": "去中央市場調查。" },
 
-    { "id": "a2_market", "type": "caption", "heading": "Scene 03｜市場",
+    { "id": "a2_market", "type": "caption", "heading": "Scene 03｜市場", "bgm": "市場",
       "lines": ["三人來到金髓油販售最密集的市場。"] },
 
     { "id": "a2_18", "type": "dialogue", "speaker": "bryer", "screen": "18",
@@ -140,7 +140,7 @@
     { "id": "a2_38", "type": "caption", "screen": "38",
       "lines": ["三人一路追蹤送貨馬車。", "蒸氣機械車穿過城市。", "最後進入一棟商會建築。"] },
 
-    { "id": "a2_39", "type": "dialogue", "speaker": "courier", "screen": "39",
+    { "id": "a2_39", "type": "dialogue", "speaker": "courier", "screen": "39", "bgm": "保險箱",
       "text": "X 最近好像有人發現異樣開始調查了。" },
 
     { "id": "a2_40", "type": "dialogue", "speaker": "adrian", "screen": "40",
@@ -263,7 +263,9 @@
 
     { "id": "a2_48", "type": "dialogue", "speaker": "alex", "screen": "48",
       "text": "他是整條供應鏈的主人。",
-      "next": "a2_office" },
+      "next": "a2_48_end" },
+
+    { "id": "a2_48_end", "type": "jump", "bgm": "", "next": "a2_office" },
 
     { "id": "a2_basement", "type": "end",
       "text": "（發現地下室入口。第二幕到此結束，第三幕潛入黑心工廠於 S13 製作）" }
