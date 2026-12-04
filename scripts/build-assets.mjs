@@ -45,6 +45,14 @@ const ANIM_ONCE = new Set(['07-1'])
 // 檔名含這些字的圖片是給開發參考用的（例：「彈窗樣式參考.jpg」），不打包進遊戲
 const SKIP_WORDS = ['參考']
 
+// 圖層資料夾：整張畫布（例 3508×2480，與遊戲畫面同比例）上只畫一小塊的分層素材（Boss 戰特效、按鍵…）
+// 每張裁掉透明邊、縮小後輸出到 img/<out>/（保留子資料夾），並把「在原畫布上的位置（%）」
+// 寫到 src/data/layers.generated.json，程式依這個位置疊回去，對位與美術稿一致
+// 程式引用名稱：<out>/子資料夾/檔名（例："boss/招式/王招式1"）
+const LAYER_DIRS = [{ src: '大決戰', out: 'boss', scale: 2560 / 3508 }] // 縮成畫面寬 2560px（2 倍解析度）時的比例
+const LAYERS_MANIFEST = path.join(ROOT, 'src', 'data', 'layers.generated.json')
+const LAYER_SKIP = ['對位用'] // 對位參考圖，不打包
+
 const forceAll = process.argv.includes('--all')
 
 async function isUpToDate(src, out) {
@@ -168,16 +176,99 @@ async function main() {
     }
   }
 
+  const layerStats = await buildLayers(manifest)
+  made += layerStats.made
+  skipped += layerStats.skipped
+
   await writeFile(MANIFEST, JSON.stringify(manifest, null, 2) + '\n', 'utf8')
   console.log(`\n完成：新產生 ${made} 張、略過（未變更）${skipped} 張，共 ${Object.keys(manifest).length} 項 → src/data/assets.generated.json`)
 
   // 原檔已刪除或改名、但輸出資料夾還留著的舊檔：只列出，不自動刪除（請確認後手動刪除）
-  const expected = new Set(Object.values(manifest).map((p) => path.basename(p)))
-  const stale = (await readdir(OUT_DIR)).filter((f) => !expected.has(f))
+  // 圖層資料夾（img/boss/…）另外管理，這裡只檢查 img/ 第一層
+  const expected = new Set(Object.values(manifest).filter((p) => p.split('/').length === 2).map((p) => path.basename(p)))
+  const layerDirs = new Set(LAYER_DIRS.map((g) => g.out))
+  const stale = (await readdir(OUT_DIR)).filter((f) => !expected.has(f) && !layerDirs.has(f))
   if (stale.length) {
     console.log(`\n⚠ public/assets/img/ 有 ${stale.length} 個舊檔已無對應原檔（確認後可手動刪除）：`)
     for (const f of stale) console.log(`  - ${f}`)
   }
+}
+
+// 遞迴列出資料夾內的圖片（回傳相對路徑，使用 / 分隔）
+async function listImages(dir, rel = '') {
+  const out = []
+  for (const ent of await readdir(path.join(dir, rel), { withFileTypes: true })) {
+    const r = rel ? `${rel}/${ent.name}` : ent.name
+    if (ent.isDirectory()) out.push(...(await listImages(dir, r)))
+    else if (IMAGE_EXT.has(path.extname(ent.name).toLowerCase())) out.push(r)
+  }
+  return out
+}
+
+// Boss 血條缺「HP/1000」：用 1250 那張為底，數字後三位換成 2000 那張的「000」，
+// 綠色填充從一半處之後換成 750 那張的空槽（座標為原圖 3508×2480 像素）
+async function makeHp1000(dir) {
+  const f = (n) => path.join(dir, `大決戰血條${n}.PNG`)
+  if (![1, 4, 5].every((n) => existsSync(f(n)))) return null
+  const raw = (n) => sharp(f(n)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  const [base, from2000, from750] = await Promise.all([raw(4), raw(1), raw(5)])
+  const { width, height } = base.info
+  // 把來源圖的某個矩形範圍「原封不動」複製過來（含透明），覆蓋原本的像素
+  const copy = (src, { left, top, w, h }) => {
+    for (let y = top; y < top + h; y++) {
+      const i = (y * width + left) * 4
+      src.data.copy(base.data, i, i, i + w * 4)
+    }
+  }
+  copy(from2000, { left: 1510, top: 880, w: 230, h: 135 }) // 數字後三位「000」（到血條外框上緣為止）
+  copy(from750, { left: 1787, top: 1000, w: 330, h: 300 }) // 一半之後的填充改為空槽
+  return sharp(base.data, { raw: { width, height, channels: 4 } }).png().toBuffer()
+}
+
+async function buildLayers(manifest) {
+  const layers = {}
+  let made = 0
+  let skipped = 0
+  for (const g of LAYER_DIRS) {
+    const dir = path.join(SRC_DIR, g.src)
+    if (!existsSync(dir)) continue
+    const items = (await listImages(dir))
+      .filter((r) => !LAYER_SKIP.some((w) => path.basename(r).includes(w)))
+      .map((r) => ({ rel: r.replace(/\.[^.]+$/, '').trim(), src: path.join(dir, r) }))
+    // 自動補的血條（以 1250 那張的更新時間判斷是否要重做）
+    if (existsSync(path.join(dir, '大決戰血條4.PNG'))) {
+      items.push({ rel: '大決戰血條1000', src: path.join(dir, '大決戰血條4.PNG'), make: () => makeHp1000(dir) })
+    }
+    for (const it of items) {
+      const key = `${g.out}/${it.rel}`
+      const out = path.join(OUT_DIR, g.out, `${it.rel}.webp`)
+      await mkdir(path.dirname(out), { recursive: true })
+      const input = it.make ? await it.make() : it.src
+      if (!input) continue
+      manifest[key] = `img/${g.out}/${it.rel}.webp`
+      const meta = await sharp(input).metadata()
+      const box = (await alphaBox(input, 8)) ?? { left: 0, top: 0, width: meta.width, height: meta.height }
+      const pct = (v, t) => +((v / t) * 100).toFixed(3)
+      layers[key] = {
+        x: pct(box.left, meta.width), y: pct(box.top, meta.height),
+        w: pct(box.width, meta.width), h: pct(box.height, meta.height),
+        canvas: [meta.width, meta.height],
+      }
+      if (await isUpToDate(it.src, out)) {
+        skipped++
+        continue
+      }
+      const width = Math.max(1, Math.round(box.width * g.scale))
+      await sharp(await sharp(input).extract(box).png().toBuffer())
+        .resize({ width, withoutEnlargement: true })
+        .webp({ quality: 88 })
+        .toFile(out)
+      console.log(`✓ ${g.src}/${it.rel}`)
+      made++
+    }
+  }
+  await writeFile(LAYERS_MANIFEST, JSON.stringify(layers, null, 2) + '\n', 'utf8')
+  return { made, skipped }
 }
 
 main()

@@ -1,6 +1,6 @@
 {
   "act": "act6",
-  "title": "第六幕 最終 Boss 前段：梅烏斯變身（劇本：docs/劇情對話詳細.pdf；Boss 戰於 S15 製作）",
+  "title": "第六幕 最終 Boss：梅烏斯變身 → Boss 戰 → 艾德里安消失（劇本：docs/劇情對話詳細.pdf；規則：docs/Boss戰規則.md）",
   "nodes": [
     { "id": "a6_title", "type": "caption", "heading": "第六幕",
       "lines": ["最終決戰"] },
@@ -35,7 +35,37 @@
     { "id": "a6_monster", "type": "caption", "bgm": "戰鬥", "sfx": "油泥怪物",
       "lines": ["油液開始覆蓋梅烏斯。", "身體逐漸變形。", "巨大黑色油泥怪出現。"] },
 
+    { "id": "a6_battle_title", "type": "caption", "heading": "Boss 戰",
+      "lines": ["點頭像切換角色，", "再點一次目前角色發動攻擊。", "輪流換人，別讓同一個人倒下！"] },
+
+    { "id": "a6_battle", "type": "minigame", "game": "BossBattle",
+      "onSuccess": "a6_07" },
+
+    { "id": "a6_07", "type": "dialogue", "speaker": "meus",
+      "text": "不可能……" },
+
+    { "id": "a6_08", "type": "dialogue", "speaker": "alex",
+      "text": "你最大的錯誤——" },
+
+    { "id": "a6_09", "type": "dialogue", "speaker": "alex", "bgm": "",
+      "text": "就是以為所有人都會選擇利益。" },
+
+    { "id": "a6_down", "type": "caption",
+      "lines": ["Boss 倒下。"] },
+
+    { "id": "a6_adrian", "type": "narration", "char": "char_adrian",
+      "text": "（艾德里安站在遠處。）" },
+
+    { "id": "a6_10", "type": "dialogue", "speaker": "bryer",
+      "text": "還有一個。" },
+
+    { "id": "a6_vanish", "type": "caption",
+      "lines": ["艾力克斯轉身。", "但是——", "艾德里安已經消失。", "地上只留下：", "一張染黑的實驗報告。"] },
+
+    { "id": "a6_report", "type": "caption", "heading": "實驗報告",
+      "lines": ["報告最下面寫著：", "「第一階段：成功。」"] },
+
     { "id": "a6_end", "type": "end",
-      "text": "（第六幕前段到此結束，Boss 戰於 S15 製作）" }
+      "text": "（第六幕到此結束，第七幕大結局於 S16 製作）" }
   ]
 }
