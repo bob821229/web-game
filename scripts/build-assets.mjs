@@ -225,6 +225,23 @@ async function makeHp1000(dir) {
   return sharp(base.data, { raw: { width, height, channels: 4 } }).png().toBuffer()
 }
 
+// 共用血條底圖（左上角色、右上 Boss 都用，樣式完全一致）：由「大決戰血條1」（滿血）去掉圖上的「HP/2000」文字
+//   血條滿：保留綠色填充；血條框：再把填充區清成透明（空槽）
+// 數字改由程式疊文字，填充依血量比例裁切（位置見 src/components/HpBar.vue）
+const HP_TEXT = { left: 1200, top: 880, w: 560, h: 134 } // 文字範圍（到外框上緣之前）
+const HP_FILL = { left: 506, top: 1058, w: 2512, h: 195 } // 綠色填充範圍
+async function makeHpBase(dir, withFill) {
+  const src = path.join(dir, '大決戰血條1.PNG')
+  if (!existsSync(src)) return null
+  const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  const clear = ({ left, top, w, h }) => {
+    for (let y = top; y < top + h; y++) data.fill(0, (y * info.width + left) * 4, (y * info.width + left + w) * 4)
+  }
+  clear(HP_TEXT)
+  if (!withFill) clear(HP_FILL)
+  return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer()
+}
+
 async function buildLayers(manifest) {
   const layers = {}
   let made = 0
@@ -238,6 +255,11 @@ async function buildLayers(manifest) {
     // 自動補的血條（以 1250 那張的更新時間判斷是否要重做）
     if (existsSync(path.join(dir, '大決戰血條4.PNG'))) {
       items.push({ rel: '大決戰血條1000', src: path.join(dir, '大決戰血條4.PNG'), make: () => makeHp1000(dir) })
+    }
+    if (existsSync(path.join(dir, '大決戰血條1.PNG'))) {
+      const src = path.join(dir, '大決戰血條1.PNG')
+      items.push({ rel: '血條滿', src, make: () => makeHpBase(dir, true) })
+      items.push({ rel: '血條框', src, make: () => makeHpBase(dir, false) })
     }
     for (const it of items) {
       const key = `${g.out}/${it.rel}`

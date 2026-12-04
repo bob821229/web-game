@@ -6,6 +6,7 @@
 // 素材：docs/素材/大決戰（npm run assets 轉成 boss/…，位置對照 src/data/layers.generated.json）
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue'
 import AssetImage from '../components/AssetImage.vue'
+import HpBar from '../components/HpBar.vue'
 import layers from '../data/layers.generated.json'
 import { playSfx, preloadSfx } from '../engine/audio.js'
 
@@ -105,9 +106,8 @@ const cardStyle = (i) => ({
   height: `${CARD_W * (cardBox ? (cardBox.h * 2480) / (cardBox.w * 3508) : 0.9)}px`,
 })
 
-// Boss 血條：每 250 一張圖（1000 為自動補的）
-const BOSS_BARS = { 2000: 1, 1750: 2, 1500: 3, 1250: 4, 1000: 1000, 750: 5, 500: 6, 250: 7, 0: 8 }
-const bossBar = computed(() => `boss/大決戰血條${BOSS_BARS[Math.max(0, bossHp.value)] ?? 8}`)
+// 上方血條寬度（左上角色、右上 Boss 相同）
+const HP_BAR_W = 440
 // 角色血條：滿／2 格／1 格／空
 const memberBar = (m) => `boss/主角群血條${[4, 3, 2, 1][Math.ceil((m.hp / RULES.memberHp) * 3)]}`
 
@@ -295,16 +295,9 @@ onBeforeUnmount(() => {
       <AssetImage src="boss/油泥怪" kind="char" />
     </div>
 
-    <!-- 右上：Boss 血條＋名字 -->
-    <div class="boss-bar"><AssetImage :src="bossBar" kind="item" /></div>
-    <div class="boss-name">Marius</div>
-
-    <!-- 左上：目前上場角色的血量 -->
-    <div class="hero-hp">
-      <span class="hero-name">{{ hero.name }}</span>
-      <span class="hero-bar"><AssetImage :src="memberBar(hero)" kind="item" /></span>
-      <span class="hero-num" :class="{ low: hero.hp <= RULES.lowHp }">{{ hero.hp }} / {{ RULES.memberHp }}</span>
-    </div>
+    <!-- 血條：左上＝目前上場角色、右上＝Boss（同一個元件，樣式完全相同） -->
+    <HpBar class="top-hp hero-hp" :name="hero.name" :hp="hero.hp" :max="RULES.memberHp" :width="HP_BAR_W" />
+    <HpBar class="top-hp boss-hp" name="Marius" :hp="bossHp" :max="RULES.bossHp" :width="HP_BAR_W" />
 
     <!-- 上場角色 -->
     <div :key="hero.id" class="hero" :class="[heroState, hero.id]">
@@ -390,57 +383,20 @@ onBeforeUnmount(() => {
   filter: brightness(1.8) saturate(0.6);
 }
 
-.boss-bar {
+/* 上方兩條血條：同寬、同高度位置，左右對稱 */
+.top-hp {
   position: absolute;
-  left: 800px; /* 右上；寬度與左上角色血條相同（440px），高度依原圖比例 2595:706 */
-  top: 40px;
-  width: 440px;
-  height: 120px;
+  top: 30px;
+  z-index: 7;
 }
-.boss-name {
-  position: absolute;
-  left: 1118px;
-  top: 64px;
-  color: #6ff3ff;
-  font: italic 900 36px/1 'Arial Black', 'Helvetica Neue', sans-serif;
-  text-shadow: 3px 3px 0 #3a50d8;
+.hero-hp {
+  left: 106px; /* 左上角留給靜音按鈕 */
+}
+.boss-hp {
+  right: 40px;
 }
 
 /* 上場角色：舞台左側 */
-.hero-hp {
-  position: absolute;
-  left: 110px;
-  top: 14px;
-  z-index: 7;
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: end;
-  column-gap: 14px;
-  pointer-events: none;
-}
-.hero-name {
-  grid-column: 1 / 3;
-  margin-bottom: 10px;
-  color: #6ff3ff;
-  font: italic 900 34px/1 'Arial Black', 'Helvetica Neue', sans-serif;
-  text-shadow: 3px 3px 0 #3a50d8;
-}
-.hero-bar {
-  display: block;
-  width: 440px; /* 與右上 Boss 血條同寬 */
-  height: 94px;
-}
-.hero-num {
-  margin-bottom: 6px;
-  color: #fff;
-  font-size: 24px;
-  font-weight: bold;
-  text-shadow: 0 2px 3px #000;
-}
-.hero-num.low {
-  color: #ff6b8a;
-}
-
 .hero {
   position: absolute;
   left: 120px;
