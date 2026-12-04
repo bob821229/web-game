@@ -120,10 +120,10 @@ function cardImage(m, i) {
 const cooling = (m) => Math.max(0, (m.readyAt - now.value) / RULES.cooldown)
 
 // ===== 特效 =====
-async function showFx(key, ms, style = layerStyle(key), scale = 1, dx = 0) {
+async function showFx(key, ms, style = layerStyle(key), scale = 1, dx = 0, cls = '') {
   const id = ++fxId
   const s = scale === 1 && !dx ? style : { ...style, transform: `translateX(${dx}px) scale(${scale})` }
-  fx.value = [...fx.value, { id, key: `boss/${key}`, style: s }]
+  fx.value = [...fx.value, { id, key: `boss/${key}`, style: s, cls }]
   await sleep(ms)
   fx.value = fx.value.filter((f) => f.id !== id)
 }
@@ -210,7 +210,8 @@ async function hitHero() {
   if (!alive(m)) return
   m.hp = Math.max(0, m.hp - RULES.bossDamage)
   heroState.value = 'hit'
-  showFx('招式/主角群被打到的特效', 700, hitStyle)
+  showFx('招式/主角群被打到_爆炸', 450, HERO_HIT.burst, 1, 0, 'pop')
+  showFx('招式/主角群被打到_數字', 800, HERO_HIT.num, 1, 0, 'float')
   await sleep(500)
   if (run !== runId) return
   heroState.value = ''
@@ -225,8 +226,11 @@ async function hitHero() {
   if (run === runId) current.value = next
 }
 
-// 主角群被打到的特效（直式畫布：上方爆炸、下方 -100），放在上場角色身上
-const hitStyle = { left: '230px', top: '200px', width: '140px', height: `${140 * (98.09 * 3508) / (38.629 * 2480)}px` }
+// 主角群被打到的特效：爆炸在角色頭部右上、「-100」在爆炸右側往上飄（原圖切成兩張，比例 640:940、840:350）
+const HERO_HIT = {
+  burst: { left: '385px', top: '200px', width: '100px', height: `${(100 * 940) / 640}px` },
+  num: { left: '478px', top: '244px', width: '130px', height: `${(130 * 350) / 840}px` },
+}
 // Boss 被打到的特效（左「-250」、右紅色衝擊）：縮小放在 Boss 頭部左側（原圖寬高比約 2.38）
 const bossHitStyle = { left: '640px', top: '220px', width: '440px', height: `${440 / 2.376}px` }
 
@@ -305,7 +309,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- 特效 -->
-    <div v-for="f in fx" :key="f.id" class="fx" :style="f.style"><AssetImage :src="f.key" kind="item" /></div>
+    <div v-for="f in fx" :key="f.id" class="fx" :class="f.cls" :style="f.style"><AssetImage :src="f.key" kind="item" /></div>
 
     <!-- 角色頭像：點別人＝切換、點目前角色＝攻擊 -->
     <button
@@ -420,6 +424,24 @@ onBeforeUnmount(() => {
   position: absolute;
   pointer-events: none;
   z-index: 5;
+}
+/* 被打到：爆炸彈出、數字往上飄並淡出 */
+.fx.pop {
+  animation: pop 0.45s ease-out both;
+}
+.fx.float {
+  animation: float-up 0.8s ease-out both;
+}
+@keyframes pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  30% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes float-up {
+  0% { transform: translateY(10px); opacity: 0; }
+  20% { transform: translateY(0); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateY(-30px); opacity: 0; }
 }
 
 /* 頭像按鈕 */

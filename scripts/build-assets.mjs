@@ -256,6 +256,13 @@ async function buildLayers(manifest) {
     if (existsSync(path.join(dir, '大決戰血條4.PNG'))) {
       items.push({ rel: '大決戰血條1000', src: path.join(dir, '大決戰血條4.PNG'), make: () => makeHp1000(dir) })
     }
+    // 主角群被打到的特效：原圖上方是爆炸、下方是「-100」，中間隔很遠，切成兩張分別擺放
+    const heroHit = path.join(dir, '招式', '主角群被打到的特效.png')
+    if (existsSync(heroHit)) {
+      const cut = (area) => () => sharp(heroHit).extract(area).png().toBuffer()
+      items.push({ rel: '招式/主角群被打到_爆炸', src: heroHit, make: cut({ left: 960, top: 30, width: 640, height: 940 }) })
+      items.push({ rel: '招式/主角群被打到_數字', src: heroHit, make: cut({ left: 720, top: 3050, width: 840, height: 350 }) })
+    }
     if (existsSync(path.join(dir, '大決戰血條1.PNG'))) {
       const src = path.join(dir, '大決戰血條1.PNG')
       items.push({ rel: '血條滿', src, make: () => makeHpBase(dir, true) })
