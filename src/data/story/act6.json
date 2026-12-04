@@ -38,7 +38,7 @@
     { "id": "a6_battle_title", "type": "caption", "heading": "Boss 戰",
       "lines": ["點頭像切換角色，", "再點一次目前角色發動攻擊。", "輪流換人，別讓同一個人倒下！"] },
 
-    { "id": "a6_battle", "type": "minigame", "game": "BossBattle", "hideInventory": true,
+    { "id": "a6_battle", "type": "minigame", "game": "BossBattle", "hideInventory": true, "bgm": "戰鬥",
       "onSuccess": "a6_07" },
 
     { "id": "a6_07", "type": "dialogue", "speaker": "meus",
