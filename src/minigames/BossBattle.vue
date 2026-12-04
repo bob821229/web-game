@@ -392,17 +392,17 @@ onBeforeUnmount(() => {
 
 .boss-bar {
   position: absolute;
-  left: 668px;
-  top: 45px;
-  width: 572px;
-  height: 155px;
+  left: 800px; /* 右上；寬度與左上角色血條相同（440px），高度依原圖比例 2595:706 */
+  top: 40px;
+  width: 440px;
+  height: 120px;
 }
 .boss-name {
   position: absolute;
-  left: 1098px;
-  top: 92px;
+  left: 1118px;
+  top: 64px;
   color: #6ff3ff;
-  font: italic 900 42px/1 'Arial Black', 'Helvetica Neue', sans-serif;
+  font: italic 900 36px/1 'Arial Black', 'Helvetica Neue', sans-serif;
   text-shadow: 3px 3px 0 #3a50d8;
 }
 
@@ -427,8 +427,8 @@ onBeforeUnmount(() => {
 }
 .hero-bar {
   display: block;
-  width: 300px;
-  height: 64px;
+  width: 440px; /* 與右上 Boss 血條同寬 */
+  height: 94px;
 }
 .hero-num {
   margin-bottom: 6px;
