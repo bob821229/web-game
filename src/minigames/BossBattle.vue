@@ -390,7 +390,7 @@ onBeforeUnmount(() => {
   z-index: 7;
 }
 .hero-hp {
-  left: 106px; /* 左上角留給靜音按鈕 */
+  left: 40px; /* 與右側 Boss 血條距邊框相同，左右對稱（靜音按鈕疊在上面沒關係） */
 }
 .boss-hp {
   right: 40px;
