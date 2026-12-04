@@ -74,7 +74,6 @@
     { "id": "a3_black", "type": "caption",
       "lines": ["畫面切黑。"] },
 
-    { "id": "a3_end", "type": "end",
-      "text": "（第三幕到此結束，第四幕調查病因於 S14 製作）" }
+    { "id": "a3_next", "type": "jump", "next": "act4" }
   ]
 }

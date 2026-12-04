@@ -4,6 +4,7 @@ import {
   AUTO_TYPES, StoryError, defaultNext, getNode, resolveSpeaker, resolveTarget,
 } from '../engine/storyRunner.js'
 import { resolveAsset } from '../engine/assets.js'
+import { playSfx } from '../engine/audio.js'
 
 const START = 'act1'
 const MAX_AUTO_STEPS = 100 // 防止 jump 互相指向造成無窮迴圈
@@ -56,6 +57,7 @@ export const useGameStore = defineStore('game', {
           const node = getNode(actId, nodeId)
           this.applyVisuals(node)
           this.applyAudio(node)
+          this.playNodeSfx(node)
 
           if (!AUTO_TYPES.has(node.type)) return
           if (node.type === 'clue') this.addClue(node.clueId)
@@ -137,6 +139,12 @@ export const useGameStore = defineStore('game', {
     // "bgm": "" 表示淡出停止
     applyAudio(node) {
       if ('bgm' in node) this.bgm = node.bgm ?? ''
+    },
+    // 節點音效："sfx": "名稱" 或 { "name": "名稱", "maxSec": 秒數 }；跳過整段字幕時不播
+    playNodeSfx(node) {
+      if (!node.sfx) return
+      const { name, maxSec } = typeof node.sfx === 'string' ? { name: node.sfx } : node.sfx
+      playSfx(name, { maxSec })
     },
 
     addClue(id) {

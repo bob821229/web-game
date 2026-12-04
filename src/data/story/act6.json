@@ -1,0 +1,41 @@
+{
+  "act": "act6",
+  "title": "第六幕 最終 Boss 前段：梅烏斯變身（劇本：docs/劇情對話詳細.pdf；Boss 戰於 S15 製作）",
+  "nodes": [
+    { "id": "a6_title", "type": "caption", "heading": "第六幕",
+      "lines": ["最終決戰"] },
+
+    { "id": "a6_grab", "type": "narration", "char": "char_meus",
+      "text": "（梅烏斯突然抓住桌上的油桶。）" },
+
+    { "id": "a6_01", "type": "dialogue", "speaker": "meus",
+      "text": "你們以為……" },
+
+    { "id": "a6_02", "type": "dialogue", "speaker": "meus",
+      "text": "只要公開這些東西，就能毀掉我的一切？" },
+
+    { "id": "a6_02_1", "type": "narration", "char": "char_meus",
+      "text": "（他笑了。）" },
+
+    { "id": "a6_03", "type": "dialogue", "speaker": "meus",
+      "text": "奧利亞需要金髓油。" },
+
+    { "id": "a6_04", "type": "dialogue", "speaker": "meus",
+      "text": "沒有它——" },
+
+    { "id": "a6_05", "type": "dialogue", "speaker": "meus",
+      "text": "這座城市就會停止。" },
+
+    { "id": "a6_smash", "type": "caption", "sfx": "錘子",
+      "lines": ["他直接將油桶砸碎。", "轟——！", "黑色油液瞬間湧出。", "梅烏斯跳入油池。"] },
+
+    { "id": "a6_06", "type": "dialogue", "speaker": "alex",
+      "text": "阻止他！" },
+
+    { "id": "a6_monster", "type": "caption", "bgm": "戰鬥", "sfx": "油泥怪物",
+      "lines": ["油液開始覆蓋梅烏斯。", "身體逐漸變形。", "巨大黑色油泥怪出現。"] },
+
+    { "id": "a6_end", "type": "end",
+      "text": "（第六幕前段到此結束，Boss 戰於 S15 製作）" }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "act": "act4",
+  "title": "第四幕 調查病因（劇本：docs/劇情對話詳細.pdf）",
+  "nodes": [
+    { "id": "a4_title", "type": "caption", "heading": "第四幕",
+      "lines": ["調查病因"] },
+
+    { "id": "a4_lab", "type": "caption", "heading": "地下實驗室",
+      "lines": ["布利爾正在檢查患者留下的油脂。", "蒸餾裝置運轉。", "玻璃管中流出黑色液體。"] },
+
+    { "id": "a4_01", "type": "dialogue", "speaker": "bryer",
+      "text": "開始運行了。" },
+
+    { "id": "a4_02", "type": "caption",
+      "lines": ["蒸氣上升。", "液體滴落。"] },
+
+    { "id": "a4_beep", "type": "caption", "sfx": { "name": "警報聲", "maxSec": 3 },
+      "lines": ["儀器突然發出警報。", "BEEP——BEEP——"] },
+
+    { "id": "a4_03", "type": "dialogue", "speaker": "machine",
+      "text": "異常致癌物質" },
+
+    { "id": "a4_04", "type": "dialogue", "speaker": "alex",
+      "text": "是什麼？" },
+
+    { "id": "a4_04_1", "type": "narration", "char": "char_bryer",
+      "text": "（布利爾看著檢測結果。）" },
+
+    { "id": "a4_05", "type": "dialogue", "speaker": "bryer",
+      "text": "五環黑毒。" },
+
+    { "id": "a4_05_1", "type": "narration",
+      "text": "（停頓。）" },
+
+    { "id": "a4_06", "type": "dialogue", "speaker": "bryer",
+      "text": "苯駢芘。" },
+
+    { "id": "a4_06_1", "type": "narration", "char": "char_alex",
+      "text": "（艾力克斯沉默。）" },
+
+    { "id": "a4_07", "type": "dialogue", "speaker": "bryer",
+      "text": "不是疾病。" },
+
+    { "id": "a4_07_1", "type": "narration", "char": "char_bryer",
+      "text": "（她抬起頭。）" },
+
+    { "id": "a4_08", "type": "dialogue", "speaker": "bryer",
+      "text": "是長期中毒。" },
+
+    { "id": "a4_chain", "type": "caption",
+      "lines": ["廢油 → 加熱 → 油煙", "→ 食物 → 人體 → 黑色裂紋"] },
+
+    { "id": "a4_hidden", "type": "caption",
+      "lines": ["「被掩蓋的不是疾病。」", "「而是來源。」"] },
+
+    { "id": "a4_next", "type": "jump", "next": "act5" }
+  ]
+}
