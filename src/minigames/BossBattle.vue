@@ -9,6 +9,7 @@ import AssetImage from '../components/AssetImage.vue'
 import HpBar from '../components/HpBar.vue'
 import layers from '../data/layers.generated.json'
 import { playSfx, preloadSfx } from '../engine/audio.js'
+import { resolveAsset } from '../engine/assets.js'
 
 const emit = defineEmits(['finish'])
 defineProps({ params: { type: Object, default: () => ({}) } })
@@ -57,7 +58,8 @@ const BOSS_FX_SCALE = 0.85 // Boss 的油泥 // 台詞顯示時間；這段時�
 const bossHp = ref(RULES.bossHp)
 const members = reactive(MEMBERS.map((m) => ({ ...m, hp: RULES.memberHp, readyAt: 0 })))
 const current = ref(0)
-const phase = ref('fight') // fight｜lose｜win
+const phase = ref('loading') // loading｜fight｜lose｜win
+const loaded = ref(0) // 預先載入進度（張數）
 const now = ref(0)
 const fx = ref([]) // 目前顯示中的特效 [{ id, key, style }]
 const bossState = ref('') // windup｜hit
@@ -279,12 +281,32 @@ function reset() {
   sleep(500).then(checkLines)
 }
 
-onMounted(() => {
+// 預先下載並解碼所有 Boss 戰圖片：特效每格只顯示 0.1～0.2 秒，若等到顯示時才下載，
+// 網路上（GitHub Pages）第一次放技能會來不及出現。全部載完（或逾時）才開始戰鬥。
+const PRELOAD_KEYS = [...Object.keys(layers), '1', '2', '3', '再一次按鍵']
+const PRELOAD_TIMEOUT = 15000
+const keepAlive = [] // 保留 Image 物件，避免被瀏覽器回收快取
+function preloadImages() {
+  const jobs = PRELOAD_KEYS.map((key) => {
+    const { url, missing } = resolveAsset(key)
+    if (missing || !url) return Promise.resolve()
+    const img = new Image()
+    keepAlive.push(img)
+    img.src = url
+    return img.decode().catch(() => {}).finally(() => loaded.value++)
+  })
+  return Promise.race([Promise.all(jobs), new Promise((ok) => setTimeout(ok, PRELOAD_TIMEOUT))])
+}
+
+let unmounted = false
+onMounted(async () => {
   ;['主角攻擊音效', '紫色護目鏡那隻', '油泥怪物'].forEach(preloadSfx)
-  reset()
   raf = requestAnimationFrame(tick)
+  await preloadImages()
+  if (!unmounted) reset()
 })
 onBeforeUnmount(() => {
+  unmounted = true
   cancelAnimationFrame(raf)
   timers.forEach(clearTimeout)
 })
@@ -340,6 +362,11 @@ onBeforeUnmount(() => {
         <span class="text">{{ line.text }}</span>
       </div>
     </transition>
+
+    <!-- 載入中：圖片全部下載完才開始戰鬥 -->
+    <div v-if="phase === 'loading'" class="loading">
+      <p>載入中…… {{ Math.round((loaded / PRELOAD_KEYS.length) * 100) }}%</p>
+    </div>
 
     <!-- 全滅：AGAIN -->
     <div v-if="phase === 'lose'" class="lose">
@@ -545,6 +572,21 @@ onBeforeUnmount(() => {
   color: #fff;
   font-size: 40px;
   letter-spacing: 0.2em;
+}
+.loading {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 4, 16, 0.6);
+  color: #fff;
+  font-size: 32px;
+  letter-spacing: 0.15em;
+}
+.loading p {
+  margin: 0;
 }
 .lose p {
   margin: 0;
