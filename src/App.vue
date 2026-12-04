@@ -72,7 +72,8 @@ const isScreenOnly = computed(
 
       <ClueToast />
       <!-- 黑屏字幕段落不顯示道具欄按鈕，避免干擾畫面 -->
-      <Inventory v-if="type && type !== 'caption'" />
+      <!-- 節點可設 hideInventory: true 隱藏道具按鈕（例：Boss 戰畫面） -->
+      <Inventory v-if="type && type !== 'caption' && !game.node?.hideInventory" />
       <SkipButton />
 
       <!-- 開發模式才顯示的節點資訊（正式網站不會出現） -->

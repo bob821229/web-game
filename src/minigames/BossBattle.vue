@@ -47,7 +47,10 @@ const LINES = [
   { at: 1250, speaker: '艾力克斯', text: '（開啟魔眼）弱點：油液循環管線！' },
   { at: 500, speaker: '諾克圖婭', text: '布利爾！打開蒸氣閥！' },
 ]
-const LINE_MS = 2000 // 台詞顯示時間；這段時間 Boss 暫停（玩家仍可攻擊）
+const LINE_MS = 2000
+// 特效大小（1＝美術稿原尺寸；以各特效自己的中心縮放，飛行路線不變）
+const FX_SCALE = 0.75 // 我方攻擊
+const BOSS_FX_SCALE = 0.85 // Boss 的油泥 // 台詞顯示時間；這段時間 Boss 暫停（玩家仍可攻擊）
 
 // ===== 狀態 =====
 const bossHp = ref(RULES.bossHp)
@@ -117,9 +120,10 @@ function cardImage(m, i) {
 const cooling = (m) => Math.max(0, (m.readyAt - now.value) / RULES.cooldown)
 
 // ===== 特效 =====
-async function showFx(key, ms, style = layerStyle(key)) {
+async function showFx(key, ms, style = layerStyle(key), scale = 1, dx = 0) {
   const id = ++fxId
-  fx.value = [...fx.value, { id, key: `boss/${key}`, style }]
+  const s = scale === 1 && !dx ? style : { ...style, transform: `translateX(${dx}px) scale(${scale})` }
+  fx.value = [...fx.value, { id, key: `boss/${key}`, style: s }]
   await sleep(ms)
   fx.value = fx.value.filter((f) => f.id !== id)
 }
@@ -150,7 +154,7 @@ async function attack() {
   heroState.value = 'attack'
   playSfx(m.sfx)
   for (const key of m.fx) {
-    await showFx(`招式/${key}`, m.frame)
+    await showFx(`招式/${key}`, m.frame, undefined, FX_SCALE)
     if (run !== runId) return
   }
   heroState.value = ''
@@ -162,7 +166,7 @@ async function hitBoss() {
   const run = runId
   bossHp.value = Math.max(0, bossHp.value - RULES.playerDamage)
   bossState.value = 'hit'
-  showFx('招式/王被打到的特效', 600)
+  showFx('招式/王被打到的特效', 600, bossHitStyle)
   await sleep(450)
   if (run !== runId) return
   bossState.value = ''
@@ -191,9 +195,9 @@ async function bossAttack() {
   if (run !== runId || phase.value !== 'fight') return
   bossState.value = ''
   playSfx('油泥怪物')
-  // 油泥從 Boss 往角色飛：王招式 3 → 2 → 1
-  for (const key of ['王招式3', '王招式2', '王招式1']) {
-    await showFx(`招式/${key}`, 170)
+  // 油泥從 Boss 往角色飛：王招式 3 → 2 → 1；角色站位比美術稿偏左，越接近角色的影格往左偏移越多
+  for (const [key, dx] of [['王招式3', 0], ['王招式2', -50], ['王招式1', -110]]) {
+    await showFx(`招式/${key}`, 170, undefined, BOSS_FX_SCALE, dx)
     if (run !== runId) return
   }
   hitHero()
@@ -222,7 +226,9 @@ async function hitHero() {
 }
 
 // 主角群被打到的特效（直式畫布：上方爆炸、下方 -100），放在上場角色身上
-const hitStyle = { left: '330px', top: '200px', width: '140px', height: `${140 * (98.09 * 3508) / (38.629 * 2480)}px` }
+const hitStyle = { left: '230px', top: '200px', width: '140px', height: `${140 * (98.09 * 3508) / (38.629 * 2480)}px` }
+// Boss 被打到的特效（左「-250」、右紅色衝擊）：縮小放在 Boss 頭部左側（原圖寬高比約 2.38）
+const bossHitStyle = { left: '640px', top: '220px', width: '440px', height: `${440 / 2.376}px` }
 
 // ===== 遊戲迴圈 =====
 function tick(t) {
@@ -289,9 +295,16 @@ onBeforeUnmount(() => {
       <AssetImage src="boss/油泥怪" kind="char" />
     </div>
 
-    <!-- Boss 血條＋名字 -->
+    <!-- 右上：Boss 血條＋名字 -->
     <div class="boss-bar"><AssetImage :src="bossBar" kind="item" /></div>
     <div class="boss-name">Marius</div>
+
+    <!-- 左上：目前上場角色的血量 -->
+    <div class="hero-hp">
+      <span class="hero-name">{{ hero.name }}</span>
+      <span class="hero-bar"><AssetImage :src="memberBar(hero)" kind="item" /></span>
+      <span class="hero-num" :class="{ low: hero.hp <= RULES.lowHp }">{{ hero.hp }} / {{ RULES.memberHp }}</span>
+    </div>
 
     <!-- 上場角色 -->
     <div :key="hero.id" class="hero" :class="[heroState, hero.id]">
@@ -379,14 +392,14 @@ onBeforeUnmount(() => {
 
 .boss-bar {
   position: absolute;
-  left: 40px;
+  left: 668px;
   top: 45px;
   width: 572px;
   height: 155px;
 }
 .boss-name {
   position: absolute;
-  left: 470px;
+  left: 1098px;
   top: 92px;
   color: #6ff3ff;
   font: italic 900 42px/1 'Arial Black', 'Helvetica Neue', sans-serif;
@@ -394,9 +407,43 @@ onBeforeUnmount(() => {
 }
 
 /* 上場角色：舞台左側 */
+.hero-hp {
+  position: absolute;
+  left: 110px;
+  top: 14px;
+  z-index: 7;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: end;
+  column-gap: 14px;
+  pointer-events: none;
+}
+.hero-name {
+  grid-column: 1 / 3;
+  margin-bottom: 10px;
+  color: #6ff3ff;
+  font: italic 900 34px/1 'Arial Black', 'Helvetica Neue', sans-serif;
+  text-shadow: 3px 3px 0 #3a50d8;
+}
+.hero-bar {
+  display: block;
+  width: 300px;
+  height: 64px;
+}
+.hero-num {
+  margin-bottom: 6px;
+  color: #fff;
+  font-size: 24px;
+  font-weight: bold;
+  text-shadow: 0 2px 3px #000;
+}
+.hero-num.low {
+  color: #ff6b8a;
+}
+
 .hero {
   position: absolute;
-  left: 220px;
+  left: 120px;
   top: 236px;
   width: 360px;
   height: 400px;
