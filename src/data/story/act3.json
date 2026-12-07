@@ -39,7 +39,7 @@
 
     { "id": "a3_54", "type": "dialogue", "speaker": "alex", "screen": "54", "text": "你是誰？" },
 
-    { "id": "a3_55", "type": "narration", "screen": "55", "text": "（艾德里安看著生產線。）" },
+    { "id": "a3_55", "type": "narration", "screen": "55", "text": "（他看著生產線。）" },
 
     { "id": "a3_56", "type": "dialogue", "speaker": "bryer", "screen": "56", "text": "醫生為什麼會出現在這裡？" },
 
