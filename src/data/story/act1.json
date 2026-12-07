@@ -5,7 +5,7 @@
     { "id": "a1_title", "type": "caption", "heading": "第一幕",
       "lines": ["怪病蔓延"] },
 
-    { "id": "a1_001", "type": "caption", "heading": "Scene 01｜奧利亞市・白天",
+    { "id": "a1_001", "type": "caption", "heading": "Scene 01｜奧利亞市・白天", "bgm": "市場",
       "lines": ["巨大的蒸氣煙囪矗立在城市中央。", "齒輪緩慢轉動。", "蒸氣從街道兩側的管線噴出。"] },
 
     { "id": "a1_002", "type": "caption",
@@ -20,7 +20,7 @@
     { "id": "a1_005", "type": "caption",
       "lines": ["畫面慢慢拉遠。", "城市裡到處都是「金髓油」的招牌。"] },
 
-    { "id": "a1_006", "type": "caption",
+    { "id": "a1_006", "type": "caption", "bgm": "", "bgmFade": 0.15,
       "lines": ["一名路人突然停下。", "路人A：「咳……咳咳……」"] },
 
     { "id": "a1_007", "type": "caption",

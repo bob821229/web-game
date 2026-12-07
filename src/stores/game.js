@@ -18,6 +18,7 @@ export const useGameStore = defineStore('game', {
     char: '',
     screen: '',     // 整張畫面圖（背景＋角色＋台詞都畫好的圖），只在該節點顯示
     bgm: '',        // 目前的背景音樂名稱（延續到下一個帶 bgm 的節點為止）
+    bgmFade: null,  // 本次切換的淡入淡出秒數（null＝預設）
     clues: [],      // 已取得線索／道具 id
     lastClue: null, // 最近取得的線索（ClueToast 提示用）
     clueSeq: 0,     // 每取得一次 +1，讓提示可重複觸發
@@ -136,9 +137,12 @@ export const useGameStore = defineStore('game', {
     },
 
     // 節點可帶 bgm 切換背景音樂（名稱為 public/assets/audio/bgm 的檔名），延續到下一個帶 bgm 的節點；
-    // "bgm": "" 表示淡出停止
+    // "bgm": "" 表示淡出停止；可加 "bgmFade": 秒數 指定淡出速度（例：0.15＝音樂突然停止）
     applyAudio(node) {
-      if ('bgm' in node) this.bgm = node.bgm ?? ''
+      if ('bgm' in node) {
+        this.bgmFade = node.bgmFade ?? null
+        this.bgm = node.bgm ?? ''
+      }
     },
     // 節點音效："sfx": "名稱" 或 { "name": "名稱", "maxSec": 秒數 }；跳過整段字幕時不播
     playNodeSfx(node) {

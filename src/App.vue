@@ -21,7 +21,7 @@ import { playBgm, unlockAudio } from './engine/audio.js'
 
 const game = useGameStore()
 // 背景音樂跟著劇情節點的 bgm 切換；回到標題畫面時停止
-watch(() => game.bgm, (name) => playBgm(name), { immediate: true })
+watch(() => game.bgm, (name) => playBgm(name, { fade: game.bgmFade }), { immediate: true })
 // 開發測試：網址加 ?start=act1:t_005 可略過標題畫面，直接從指定節點開始
 const startParam = new URLSearchParams(window.location.search).get('start')
 if (startParam) game.start(startParam)

@@ -32,11 +32,11 @@ const RULES = {
 // ===== 角色 =====
 // card：按鍵素材編號（1 Alex、2 Noktua、3 Brille）；sprite：上場的 Q 版全身圖；排列依對位圖：Alex、Brille、Noktua
 const MEMBERS = [
-  { id: 'alex', name: 'Alex', card: 1, sprite: '1', sfx: '主角攻擊音效',
+  { id: 'alex', name: 'Alex', card: 1, sprite: '1', sfx: '艾力克斯',
     fx: ['艾力克斯招式1', '艾力克斯招式2', '艾力克斯招式3', '艾力克斯招式4'], frame: 110 },
-  { id: 'bryer', name: 'Brille', card: 3, sprite: '2', sfx: '紫色護目鏡那隻',
+  { id: 'bryer', name: 'Brille', card: 3, sprite: '2', sfx: '布利爾',
     fx: ['布利爾招式1', '布利爾招式2'], frame: 200 },
-  { id: 'noctua', name: 'Noktua', card: 2, sprite: '3', sfx: '主角攻擊音效',
+  { id: 'noctua', name: 'Noktua', card: 2, sprite: '3', sfx: '諾克圖婭',
     fx: ['諾克圖婭招式1', '諾克圖婭招式2', '諾克圖婭招式3'], frame: 130 },
 ]
 const CARD_LEFT = [100, 333, 572] // 頭像位置（畫面 1280×905，依對位圖量測）
@@ -172,7 +172,7 @@ async function bossAttack() {
   await sleep(RULES.windup)
   if (run !== runId || phase.value !== 'fight') return
   bossState.value = ''
-  playSfx('油泥怪物')
+  playSfx('王')
   // 油泥從 Boss 往角色飛：王招式 3 → 2 → 1；角色站位比美術稿偏左，越接近角色的影格往左偏移越多
   for (const [key, dx] of [['王招式3', 0], ['王招式2', -50], ['王招式1', -110]]) {
     await showFx(`招式/${key}`, 170, undefined, BOSS_FX_SCALE, dx)
@@ -271,7 +271,7 @@ function preloadImages() {
 
 let unmounted = false
 onMounted(async () => {
-  ;['主角攻擊音效', '紫色護目鏡那隻', '油泥怪物'].forEach(preloadSfx)
+  ;['艾力克斯', '布利爾', '諾克圖婭', '王'].forEach(preloadSfx)
   raf = requestAnimationFrame(tick)
   await preloadImages()
   if (!unmounted) reset()
