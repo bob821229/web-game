@@ -3,7 +3,8 @@
 // 點擊／空白鍵：字幕還在淡入 → 立即全部顯示；已全部顯示 → 推進下一張
 // 節點欄位：heading（標題，例：「Scene 01｜奧利亞市・白天」）、lines[]（字幕）、
 //           video（動畫影片素材名稱，有檔案時改播影片，播完自動前進；點擊可略過）、
-//           duration（選填，全部顯示後幾毫秒自動前進）
+//           duration（選填，全部顯示後幾毫秒自動前進）、
+//           style（選填）："news" 報紙號外，每行為一則標題，一次只顯示一則、輪流替換；"big" 單行大字（例：信封上的 X）
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { resolveAsset } from '../engine/assets.js'
 
@@ -14,6 +15,7 @@ const props = defineProps({
 const emit = defineEmits(['advance'])
 
 const LINE_DELAY = 700 // 每行出現間隔（毫秒）
+const NEWS_DELAY = 1500 // 新聞標題輪播間隔（毫秒）
 
 const lines = computed(() => props.node.lines ?? (props.node.text ? props.node.text.split('\n') : []))
 const video = computed(() => {
@@ -23,6 +25,13 @@ const video = computed(() => {
 
 const shown = ref(0) // 已顯示的行數
 const allShown = computed(() => shown.value >= lines.value.length)
+const isNews = computed(() => props.node.style === 'news')
+// 新聞輪播一次只顯示最新一則；其他樣式逐行累加
+const visibleLines = computed(() =>
+  lines.value
+    .map((text, i) => ({ text, i }))
+    .slice(isNews.value ? Math.max(shown.value - 1, 0) : 0, shown.value),
+)
 let lineTimer = null
 let autoTimer = null
 
@@ -49,7 +58,7 @@ function start() {
       clearInterval(lineTimer)
       scheduleAuto()
     }
-  }, LINE_DELAY)
+  }, isNews.value ? NEWS_DELAY : LINE_DELAY)
 }
 
 function onClick() {
@@ -96,10 +105,10 @@ onBeforeUnmount(() => {
     />
 
     <transition v-else name="card" mode="out-in" appear>
-      <div :key="nodeKey" class="content">
+      <div :key="nodeKey" class="content" :class="node.style">
         <p v-if="node.heading" class="heading">{{ node.heading }}</p>
         <transition-group name="line" tag="div" class="lines">
-          <p v-for="(line, i) in lines.slice(0, shown)" :key="i" class="line">{{ line }}</p>
+          <p v-for="l in visibleLines" :key="l.i" class="line">{{ l.text }}</p>
         </transition-group>
       </div>
     </transition>
@@ -178,6 +187,52 @@ onBeforeUnmount(() => {
 .line-enter-from {
   opacity: 0;
   transform: translateY(10px);
+}
+
+/* 新聞號外：泛黃報紙版面，標題一則一則替換 */
+.news {
+  width: 860px;
+  padding: 44px 60px 56px;
+  background: #efe4c8;
+  color: #2a1d10;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  transform: rotate(-1.5deg);
+}
+.news .heading {
+  margin-bottom: 28px;
+  padding-bottom: 16px;
+  border-bottom: 4px double #2a1d10;
+  color: #2a1d10;
+  font-size: 30px;
+  font-weight: bold;
+}
+.news .lines {
+  position: relative;
+  display: block;
+  height: 110px;
+}
+.news .line {
+  position: absolute;
+  inset: 0;
+  font-size: 62px;
+  font-weight: bold;
+  line-height: 110px;
+  letter-spacing: 0.12em;
+}
+.news .line-leave-active {
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.news .line-leave-to {
+  opacity: 0;
+  transform: translateY(-14px);
+}
+
+/* 單行大字 */
+.big .line {
+  color: #f0d78c;
+  font-size: 180px;
+  font-family: Georgia, 'Times New Roman', serif;
+  text-shadow: 0 0 30px rgba(240, 215, 140, 0.5);
 }
 
 @keyframes blink {

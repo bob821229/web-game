@@ -14,6 +14,7 @@ import SkipButton from './components/SkipButton.vue'
 import ChoiceList from './components/ChoiceList.vue'
 import CloseupCard from './components/CloseupCard.vue'
 import MuteButton from './components/MuteButton.vue'
+import EndScreen from './components/EndScreen.vue'
 import { useGameStore } from './stores/game.js'
 import { enterFullscreen } from './engine/fullscreen.js'
 import { playBgm, unlockAudio } from './engine/audio.js'
@@ -68,12 +69,13 @@ const isScreenOnly = computed(
       <CloseupCard v-else-if="type === 'closeup'" :key="nodeKey" :node="game.node" @advance="game.advance()" />
       <ChoiceList v-else-if="type === 'choice'" :key="nodeKey" />
       <MinigameHost v-else-if="type === 'minigame'" />
+      <EndScreen v-else-if="type === 'end'" :key="nodeKey" :node="game.node" />
       <DebugNodeView v-else />
 
       <ClueToast />
       <!-- 黑屏字幕段落不顯示道具欄按鈕，避免干擾畫面 -->
       <!-- 節點可設 hideInventory: true 隱藏道具按鈕（例：Boss 戰畫面） -->
-      <Inventory v-if="type && type !== 'caption' && !game.node?.hideInventory" />
+      <Inventory v-if="type && type !== 'caption' && type !== 'end' && !game.node?.hideInventory" />
       <SkipButton />
 
       <!-- 開發模式才顯示的節點資訊（正式網站不會出現） -->

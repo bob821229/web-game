@@ -65,7 +65,6 @@
     { "id": "a6_report", "type": "caption", "heading": "實驗報告",
       "lines": ["報告最下面寫著：", "「第一階段：成功。」"] },
 
-    { "id": "a6_end", "type": "end",
-      "text": "（第六幕到此結束，第七幕大結局於 S16 製作）" }
+    { "id": "a6_next", "type": "jump", "next": "act7" }
   ]
 }
