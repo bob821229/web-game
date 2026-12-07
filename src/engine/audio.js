@@ -6,7 +6,7 @@ import { assetUrl } from './assets.js'
 
 // 各檔案音量（0～1）：原始素材大小聲不一，在這裡個別調整到差不多
 const BGM_VOLUME = { 偵探社: 0.55, 市場: 0.55, 保險箱: 0.38, 晚宴: 0.42, 戰鬥: 0.42 }
-const SFX_VOLUME = { 警報聲: 0.45, 油泥怪物: 0.3, 錘子: 1, 主角攻擊音效: 0.8, 紫色護目鏡那隻: 0.6 }
+const SFX_VOLUME = { 警報聲: 0.45, 開鎖: 1, 油泥怪物: 0.3, 錘子: 1, 主角攻擊音效: 0.8, 紫色護目鏡那隻: 0.6 }
 const DEFAULT_BGM_VOLUME = 0.5
 const DEFAULT_SFX_VOLUME = 0.8
 const FADE_SEC = 1.2

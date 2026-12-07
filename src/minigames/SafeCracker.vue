@@ -2,7 +2,7 @@
 // 小遊戲④：破解保險箱
 // 左：保險箱（上面的玩偶輪流比「六」「七」手勢當提示）；右：放大的直立式數字鍵盤（素材「保險箱輸入畫面」裁切＋旋轉）
 // 魔眼按鈕開啟後，可看到 6、7 鍵上的爪印（素材「指紋」）
-// 輸入正確 → 「喀。」→ finish(true)；錯誤 → 警報 → finish(false)
+// 輸入正確 → 「喀。」＋開鎖音效 → finish(true)；錯誤 → 警報 → finish(false)
 // params：
 //   code：正確密碼（預設 "6767"）
 //   fingerprints：有指紋的按鍵（預設 ["6", "7"]）
@@ -59,6 +59,7 @@ function submit() {
   if (input.value.length < code.value.length) return
   if (input.value === code.value) {
     state.value = 'open'
+    playSfx('開鎖')
     later(() => emit('finish', true), 1600)
   } else {
     state.value = 'alarm'
@@ -78,6 +79,7 @@ function onKey(e) {
 
 onMounted(() => {
   preloadSfx('警報聲')
+  preloadSfx('開鎖')
   window.addEventListener('keydown', onKey)
   dollTimer = setInterval(() => (dollFrame.value = (dollFrame.value + 1) % dolls.value.length), 650)
 })

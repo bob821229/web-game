@@ -104,9 +104,6 @@
     { "id": "a5_20_1", "type": "narration", "char": "char_adrian",
       "text": "（他看向梅烏斯。）" },
 
-    { "id": "a5_21", "type": "dialogue", "speaker": "adrian",
-      "text": "實驗。" },
-
     { "id": "a5_22", "type": "dialogue", "speaker": "alex",
       "text": "什麼實驗？" },
 
