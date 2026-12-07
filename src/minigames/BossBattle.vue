@@ -4,7 +4,7 @@
 // 每個角色攻擊後要冷卻，單靠一人打不贏，必須輪流換人出手、分攤傷害。
 // 規則與數值說明：docs/Boss戰規則.md（數值集中在下方 RULES，調整後重新整理即可）
 // 素材：docs/素材/大決戰（npm run assets 轉成 boss/…，位置對照 src/data/layers.generated.json）
-import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import AssetImage from '../components/AssetImage.vue'
 import HpBar from '../components/HpBar.vue'
 import layers from '../data/layers.generated.json'
@@ -43,16 +43,9 @@ const CARD_LEFT = [100, 333, 572] // 頭像位置（畫面 1280×905，依對位
 const CARD_TOP = 662
 const CARD_W = 218
 
-// 戰鬥中插入的劇本台詞（Boss 血量降到門檻時出現一次；台詞顯示期間 Boss 暫停攻擊）
-const LINES = [
-  { at: 2000, speaker: '布利爾', text: '核心在胸口！' },
-  { at: 1250, speaker: '艾力克斯', text: '（開啟魔眼）弱點：油液循環管線！' },
-  { at: 500, speaker: '諾克圖婭', text: '布利爾！打開蒸氣閥！' },
-]
-const LINE_MS = 2000
 // 特效大小（1＝美術稿原尺寸；以各特效自己的中心縮放，飛行路線不變）
 const FX_SCALE = 0.75 // 我方攻擊
-const BOSS_FX_SCALE = 0.85 // Boss 的油泥 // 台詞顯示時間；這段時間 Boss 暫停（玩家仍可攻擊）
+const BOSS_FX_SCALE = 0.85 // Boss 的油泥
 
 // ===== 狀態 =====
 const bossHp = ref(RULES.bossHp)
@@ -64,12 +57,9 @@ const now = ref(0)
 const fx = ref([]) // 目前顯示中的特效 [{ id, key, style }]
 const bossState = ref('') // windup｜hit
 const heroState = ref('') // attack｜hit
-const line = shallowRef(null) // 目前顯示的台詞（shallowRef：才能用 === 比對是不是同一句）
 const blink = ref(false)
-const shownLines = new Set()
 let bossNext = 0 // Boss 下次出招的時間點（遊戲時間）
 let attacking = false
-let pausedUntil = 0
 let clock = 0 // 遊戲時間（毫秒，暫停時不前進）
 let last = 0
 let raf = 0
@@ -173,20 +163,6 @@ async function hitBoss() {
   if (run !== runId) return
   bossState.value = ''
   if (bossHp.value <= 0) return win()
-  checkLines()
-}
-
-function checkLines() {
-  const next = LINES.find((l) => bossHp.value <= l.at && !shownLines.has(l.at))
-  if (next) say(next)
-}
-
-async function say(l) {
-  shownLines.add(l.at)
-  line.value = l
-  pausedUntil = clock + LINE_MS
-  await sleep(LINE_MS)
-  if (line.value === l) line.value = null
 }
 
 // ===== Boss 行動 =====
@@ -243,10 +219,9 @@ function tick(t) {
   last = t
   if (phase.value !== 'fight') return
   clock += dt
-  if (clock < pausedUntil) bossNext += dt // 台詞顯示期間 Boss 的出招計時暫停
   now.value = clock
   blink.value = Math.floor(t / 400) % 2 === 0
-  if (clock >= bossNext && clock >= pausedUntil && bossState.value !== 'windup') {
+  if (clock >= bossNext && bossState.value !== 'windup') {
     const range = bossHp.value <= RULES.enragedAt ? RULES.enragedInterval : RULES.bossInterval
     bossNext = clock + RULES.windup + 510 + rand(range)
     bossAttack()
@@ -256,8 +231,8 @@ function tick(t) {
 async function win() {
   phase.value = 'win'
   const run = runId
-  line.value = { speaker: '', text: '轟——！高溫蒸氣衝出，油泥怪開始崩解。' }
-  await sleep(2200)
+  // 打倒後稍停一下讓最後一擊的特效播完，再回到劇情（92～95 整張畫面圖接續）
+  await sleep(1000)
   if (run === runId) emit('finish', true)
 }
 
@@ -271,14 +246,10 @@ function reset() {
   fx.value = []
   bossState.value = ''
   heroState.value = ''
-  line.value = null
-  shownLines.clear()
   attacking = false
   clock = 0
-  pausedUntil = 0
   bossNext = RULES.firstAttack
   phase.value = 'fight'
-  sleep(500).then(checkLines)
 }
 
 // 預先下載並解碼所有 Boss 戰圖片：特效每格只顯示 0.1～0.2 秒，若等到顯示時才下載，
@@ -354,14 +325,6 @@ onBeforeUnmount(() => {
 
     <!-- 操作提示 -->
     <p v-if="phase === 'fight'" class="tip">點頭像切換角色，再點一次目前角色發動攻擊</p>
-
-    <!-- 戰鬥台詞 -->
-    <transition name="line">
-      <div v-if="line" class="line">
-        <span v-if="line.speaker" class="who">{{ line.speaker }}</span>
-        <span class="text">{{ line.text }}</span>
-      </div>
-    </transition>
 
     <!-- 載入中：圖片全部下載完才開始戰鬥 -->
     <div v-if="phase === 'loading'" class="loading">
@@ -526,38 +489,6 @@ onBeforeUnmount(() => {
   z-index: 7;
 }
 
-/* 戰鬥台詞：上方中央，不擋住頭像 */
-.line {
-  position: absolute;
-  left: 50%;
-  top: 230px;
-  z-index: 8;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 16px 34px;
-  transform: translateX(-50%);
-  border: 1.5px solid rgba(246, 234, 178, 0.9);
-  background: rgba(82, 84, 105, 0.82);
-  box-shadow: 0 0 28px 6px rgba(255, 238, 170, 0.35);
-  color: #fff;
-  font-size: 30px;
-  letter-spacing: 0.12em;
-  white-space: nowrap;
-}
-.line .who {
-  color: #f0d78c;
-  font-size: 24px;
-}
-.line-enter-active,
-.line-leave-active {
-  transition: opacity 0.25s, transform 0.25s;
-}
-.line-enter-from,
-.line-leave-to {
-  opacity: 0;
-  transform: translate(-50%, -12px);
-}
 
 .lose {
   position: absolute;

@@ -8,41 +8,21 @@
     { "id": "a5_hall", "type": "caption",
       "lines": ["豪華宴會廳。", "巨大的機械吊燈。", "上流人士觥籌交錯。", "桌上全部都是金黃色料理。"] },
 
-    { "id": "a5_stage", "type": "narration", "char": "char_meus",
-      "text": "（梅烏斯站在舞台中央。）" },
+    { "id": "a5_65", "type": "narration", "screen": "65", "text": "（梅烏斯站在舞台中央。）" },
 
-    { "id": "a5_01", "type": "dialogue", "speaker": "meus",
-      "text": "各位。" },
+    { "id": "a5_66", "type": "dialogue", "speaker": "meus", "screen": "66", "text": "各位。" },
 
-    { "id": "a5_01_1", "type": "narration", "char": "char_meus",
-      "text": "（全場安靜。他舉起酒杯。）" },
+    { "id": "a5_67", "type": "narration", "screen": "67", "text": "（他舉起酒杯。）" },
 
-    { "id": "a5_02", "type": "dialogue", "speaker": "meus",
-      "text": "金髓油是奧利亞最大的驕傲。" },
+    { "id": "a5_68", "type": "dialogue", "speaker": "meus", "screen": "68", "text": "金髓油是奧利亞最大的驕傲。" },
 
-    { "id": "a5_02_1", "type": "narration", "char": "char_meus",
-      "text": "（全場鼓掌。）" },
+    { "id": "a5_69", "type": "dialogue", "speaker": "meus", "screen": "69", "text": "它讓普通的食物變得更加美味。\n也讓我們的城市更加繁榮。" },
 
-    { "id": "a5_03", "type": "dialogue", "speaker": "meus",
-      "text": "它讓普通的食物變得更加美味。" },
+    { "id": "a5_70", "type": "dialogue", "speaker": "bryer", "screen": "70", "text": "我討厭這種地方。" },
 
-    { "id": "a5_04", "type": "dialogue", "speaker": "meus",
-      "text": "也讓我們的城市更加繁榮。" },
+    { "id": "a5_71", "type": "dialogue", "speaker": "noctua", "screen": "71", "text": "我也是。" },
 
-    { "id": "a5_04_1", "type": "narration", "char": "",
-      "text": "（人們享用著料理。）" },
-
-    { "id": "a5_sneak", "type": "caption",
-      "lines": ["偵探三人混入宴會。"] },
-
-    { "id": "a5_05", "type": "dialogue", "speaker": "bryer",
-      "text": "我討厭這種地方。" },
-
-    { "id": "a5_06", "type": "dialogue", "speaker": "noctua",
-      "text": "我也是。" },
-
-    { "id": "a5_07", "type": "dialogue", "speaker": "alex",
-      "text": "專心。" },
+    { "id": "a5_72", "type": "dialogue", "speaker": "alex", "screen": "72", "text": "專心。" },
 
     { "id": "a5_mission", "type": "caption", "heading": "諾克圖婭的任務",
       "lines": ["她偷偷拿出顯影劑。", "走到廚房。", "將顯影劑倒進油鍋。"] },
@@ -50,65 +30,31 @@
     { "id": "a5_reveal", "type": "caption",
       "lines": ["原本金黃色的料理。", "突然——", "黑紫色開始蔓延。", "油液浮現彩虹油膜。", "整張餐桌全部變成黑紫色。"] },
 
-    { "id": "a5_08", "type": "dialogue", "speaker": "crowd",
-      "text": "什麼？！" },
+    { "id": "a5_73", "type": "dialogue", "speaker": "crowd", "screen": "73", "text": "什麼？！\n這是什麼！\n我的食物！", "bgm": "" },
 
-    { "id": "a5_09", "type": "dialogue", "speaker": "crowd",
-      "text": "這是什麼！" },
+    { "id": "a5_74", "type": "narration", "screen": "74", "text": "（梅烏斯看著料理。表情第一次變了。）" },
 
-    { "id": "a5_10", "type": "dialogue", "speaker": "crowd", "bgm": "",
-      "text": "我的食物！" },
+    { "id": "a5_75", "type": "dialogue", "speaker": "meus", "screen": "75", "text": "……你們。" },
 
-    { "id": "a5_meus", "type": "narration", "char": "char_meus",
-      "text": "（梅烏斯看著料理，表情第一次變了。）" },
+    { "id": "a5_76", "type": "dialogue", "speaker": "alex", "screen": "76", "text": "金髓油。\n根本不是什麼城市驕傲。" },
 
-    { "id": "a5_11", "type": "dialogue", "speaker": "meus",
-      "text": "……你們。" },
+    { "id": "a5_77", "type": "dialogue", "speaker": "alex", "screen": "77", "text": "是用廢油製成的。" },
 
-    { "id": "a5_11_1", "type": "narration", "char": "char_alex",
-      "text": "（艾力克斯走出人群。）" },
+    { "id": "a5_78", "type": "dialogue", "speaker": "meus", "screen": "78", "text": "住口。" },
 
-    { "id": "a5_12", "type": "dialogue", "speaker": "alex",
-      "text": "金髓油。" },
+    { "id": "a5_79", "type": "dialogue", "speaker": "alex", "screen": "79", "text": "患者的病、工廠、商會帳本——\n全部都指向你。" },
 
-    { "id": "a5_13", "type": "dialogue", "speaker": "alex",
-      "text": "根本不是什麼城市驕傲。" },
+    { "id": "a5_80", "type": "narration", "screen": "80", "text": "（艾德里安從後方走出。）" },
 
-    { "id": "a5_13_1", "type": "narration", "char": "char_alex",
-      "text": "（他把帳本丟到桌上。）" },
+    { "id": "a5_81", "type": "dialogue", "speaker": "adrian", "screen": "81", "text": "說得不錯。" },
 
-    { "id": "a5_14", "type": "dialogue", "speaker": "alex",
-      "text": "是用廢油製成的。" },
+    { "id": "a5_82", "type": "dialogue", "speaker": "bryer", "screen": "82", "text": "是你？" },
 
-    { "id": "a5_15", "type": "dialogue", "speaker": "meus",
-      "text": "住口。" },
+    { "id": "a5_83", "type": "dialogue", "speaker": "adrian", "screen": "83", "text": "但你們還漏了一件事。" },
 
-    { "id": "a5_16", "type": "dialogue", "speaker": "alex",
-      "text": "患者的病、工廠、商會帳本——" },
+    { "id": "a5_84", "type": "dialogue", "speaker": "alex", "screen": "84", "text": "什麼實驗？" },
 
-    { "id": "a5_17", "type": "dialogue", "speaker": "alex",
-      "text": "全部都指向你。" },
-
-    { "id": "a5_adrian", "type": "narration", "char": "char_adrian",
-      "text": "（艾德里安從後方走出。）" },
-
-    { "id": "a5_18", "type": "dialogue", "speaker": "adrian",
-      "text": "說得不錯。" },
-
-    { "id": "a5_19", "type": "dialogue", "speaker": "bryer",
-      "text": "是你？" },
-
-    { "id": "a5_20", "type": "dialogue", "speaker": "adrian",
-      "text": "但你們還漏了一件事。" },
-
-    { "id": "a5_20_1", "type": "narration", "char": "char_adrian",
-      "text": "（他看向梅烏斯。）" },
-
-    { "id": "a5_22", "type": "dialogue", "speaker": "alex",
-      "text": "什麼實驗？" },
-
-    { "id": "a5_23", "type": "dialogue", "speaker": "adrian",
-      "text": "你很快就會知道。" },
+    { "id": "a5_85", "type": "dialogue", "speaker": "adrian", "screen": "85", "text": "你很快就會知道。" },
 
     { "id": "a5_next", "type": "jump", "next": "act6" }
   ]

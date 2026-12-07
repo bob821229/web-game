@@ -26,50 +26,26 @@
     { "id": "a3_line5", "type": "caption", "heading": "生產線",
       "lines": ["⑤ 檢驗官蓋章", "「合格。」"] },
 
-    { "id": "a3_50", "type": "narration", "char": "char_noctua",
-      "text": "（諾克圖婭瞪大眼睛。）" },
+    { "id": "a3_50", "type": "dialogue", "speaker": "noctua", "screen": "50", "text": "……他們把廢油洗乾淨，就拿來賣？" },
 
-    { "id": "a3_50_1", "type": "dialogue", "speaker": "noctua",
-      "text": "……他們把廢油洗乾淨，就拿來賣？" },
+    { "id": "a3_51", "type": "dialogue", "speaker": "alex", "screen": "51", "text": "不是洗乾淨。" },
 
-    { "id": "a3_50_2", "type": "dialogue", "speaker": "alex",
-      "text": "不是洗乾淨。" },
-
-    { "id": "a3_50_3", "type": "narration", "char": "",
-      "text": "（鏡頭特寫油桶。）" },
-
-    { "id": "a3_50_4", "type": "dialogue", "speaker": "alex",
-      "text": "只是讓它看起來乾淨。" },
+    { "id": "a3_52", "type": "dialogue", "speaker": "alex", "screen": "52", "text": "只是讓它看起來乾淨。" },
 
     { "id": "a3_adrian", "type": "caption",
       "lines": ["遠處傳來腳步聲。", "咚。", "咚。", "白袍男人從陰影走出。"] },
 
-    { "id": "a3_51", "type": "dialogue", "speaker": "adrian",
-      "text": "說得很準確。" },
+    { "id": "a3_53", "type": "dialogue", "speaker": "adrian", "screen": "53", "text": "說得很準確。" },
 
-    { "id": "a3_51_1", "type": "narration",
-      "text": "（三人立刻警戒。）" },
+    { "id": "a3_54", "type": "dialogue", "speaker": "alex", "screen": "54", "text": "你是誰？" },
 
-    { "id": "a3_52", "type": "dialogue", "speaker": "alex",
-      "text": "你是誰？" },
+    { "id": "a3_55", "type": "narration", "screen": "55", "text": "（艾德里安看著生產線。）" },
 
-    { "id": "a3_52_1", "type": "narration", "char": "char_adrian",
-      "text": "（艾德里安看著生產線。）" },
+    { "id": "a3_56", "type": "dialogue", "speaker": "bryer", "screen": "56", "text": "醫生為什麼會出現在這裡？" },
 
-    { "id": "a3_53", "type": "dialogue", "speaker": "bryer",
-      "text": "醫生為什麼會出現在這裡？" },
+    { "id": "a3_57", "type": "dialogue", "speaker": "adrian", "screen": "57", "text": "因為我比任何人都清楚——" },
 
-    { "id": "a3_53_1", "type": "narration", "char": "char_adrian",
-      "text": "（艾德里安微笑。）" },
-
-    { "id": "a3_54", "type": "dialogue", "speaker": "adrian",
-      "text": "因為我比任何人都清楚——" },
-
-    { "id": "a3_54_1", "type": "narration",
-      "text": "（他看向那些油桶。）" },
-
-    { "id": "a3_55", "type": "dialogue", "speaker": "adrian",
-      "text": "吃下去之後，會發生什麼。" },
+    { "id": "a3_58", "type": "dialogue", "speaker": "adrian", "screen": "58", "text": "吃下去之後，會發生什麼。" },
 
     { "id": "a3_black", "type": "caption",
       "lines": ["畫面切黑。"] },
