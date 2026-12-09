@@ -49,7 +49,11 @@ const SKIP_WORDS = ['參考']
 // 每張裁掉透明邊、縮小後輸出到 img/<out>/（保留子資料夾），並把「在原畫布上的位置（%）」
 // 寫到 src/data/layers.generated.json，程式依這個位置疊回去，對位與美術稿一致
 // 程式引用名稱：<out>/子資料夾/檔名（例："boss/招式/王招式1"）
-const LAYER_DIRS = [{ src: '大決戰', out: 'boss', scale: 2560 / 3508 }] // 縮成畫面寬 2560px（2 倍解析度）時的比例
+// 縮成畫面寬 2560px（2 倍解析度）時的比例；quality 選填（整張背景圖檔案大，用低一點的品質）
+const LAYER_DIRS = [
+  { src: '大決戰', out: 'boss', scale: 2560 / 3508 },
+  { src: '遊戲主畫面', out: 'title', scale: 2560 / 3508, quality: { 遊戲主畫面: QUALITY } }, // 標題畫面（TitleScreen.vue）
+]
 const LAYERS_MANIFEST = path.join(ROOT, 'src', 'data', 'layers.generated.json')
 const LAYER_SKIP = ['對位用'] // 對位參考圖，不打包
 
@@ -290,9 +294,9 @@ async function buildLayers(manifest) {
       const width = Math.max(1, Math.round(box.width * g.scale))
       await sharp(await sharp(input).extract(box).png().toBuffer())
         .resize({ width, withoutEnlargement: true })
-        .webp({ quality: 88 })
+        .webp({ quality: g.quality?.[it.rel] ?? 88 })
         .toFile(out)
-      console.log(`✓ ${g.src}/${it.rel}`)
+      console.log(`✓ ${g.src}/${it.rel}  ${kb((await stat(out)).size)}`)
       made++
     }
   }

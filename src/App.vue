@@ -80,7 +80,7 @@ const isScreenOnly = computed(
 
       <!-- 開發模式才顯示的節點資訊（正式網站不會出現） -->
       <div v-if="isDev" class="dev-info">
-        {{ game.actId }}:{{ game.nodeId }}｜{{ game.node?.type }}｜線索：{{ game.clues.join('、') || '無' }}
+        {{ game.actId }}:{{ game.nodeId }}｜{{ game.node?.type }}｜畫面圖：{{ game.screenShown ? game.screen : '無' }}｜線索：{{ game.clues.join('、') || '無' }}
       </div>
     </SceneView>
 

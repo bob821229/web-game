@@ -92,6 +92,14 @@
   "100": "img/100.webp",
   "101": "img/101.webp",
   "102": "img/102.webp",
+  "103": "img/103.webp",
+  "104": "img/104.webp",
+  "105": "img/105.webp",
+  "106": "img/106.webp",
+  "107": "img/107.webp",
+  "108": "img/108.webp",
+  "109": "img/109.webp",
+  "110": "img/110.webp",
   "01": "img/01.webp",
   "02": "img/02.webp",
   "03": "img/03.webp",
@@ -116,6 +124,8 @@
   "43-4(2)": "img/43-4(2).webp",
   "44-1": "img/44-1.webp",
   "89-1": "img/89-1.webp",
+  "102-1": "img/102-1.webp",
+  "108-1": "img/108-1.webp",
   "大決戰血條1": "img/大決戰血條1.webp",
   "大決戰血條2": "img/大決戰血條2.webp",
   "大決戰血條3": "img/大決戰血條3.webp",
@@ -195,5 +205,8 @@
   "boss/招式/主角群被打到_爆炸": "img/boss/招式/主角群被打到_爆炸.webp",
   "boss/招式/主角群被打到_數字": "img/boss/招式/主角群被打到_數字.webp",
   "boss/血條滿": "img/boss/血條滿.webp",
-  "boss/血條框": "img/boss/血條框.webp"
+  "boss/血條框": "img/boss/血條框.webp",
+  "title/按鍵": "img/title/按鍵.webp",
+  "title/按鍵文字": "img/title/按鍵文字.webp",
+  "title/遊戲主畫面": "img/title/遊戲主畫面.webp"
 }

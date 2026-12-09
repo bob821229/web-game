@@ -1,6 +1,6 @@
 {
   "act": "act7",
-  "title": "第七幕 大結局：新聞輪播 → 偵探社晚上 → X 的信 → END（劇本：docs/劇情對話詳細.pdf）",
+  "title": "第七幕 大結局：新聞輪播 → 偵探社晚上（畫面圖 102-1～109）→ X 的信 → END（劇本：docs/劇情對話詳細.pdf）",
   "nodes": [
     { "id": "a7_title", "type": "caption", "heading": "第七幕",
       "lines": ["大結局"] },
@@ -11,32 +11,23 @@
     { "id": "a7_city", "type": "caption",
       "lines": ["城市重新恢復。", "街上的煙囪依舊運轉。", "但這一次，食品攤販換上了新的油。"] },
 
-    { "id": "a7_office", "type": "caption", "heading": "偵探社・晚上", "bgm": "偵探社",
+    { "id": "a7_102-1", "type": "caption", "heading": "偵探社・晚上", "bgm": "偵探社", "screen": "102-1",
       "lines": ["三人回到辦公室。", "布利爾把槍放下。"] },
 
-    { "id": "a7_01", "type": "dialogue", "speaker": "bryer",
+    { "id": "a7_103", "type": "dialogue", "speaker": "bryer", "screen": "103",
       "text": "終於結束了。" },
 
-    { "id": "a7_02", "type": "dialogue", "speaker": "noctua",
-      "text": "所以……今天可以吃炸雞嗎？" },
+    { "id": "a7_104", "type": "dialogue", "speaker": "noctua", "screen": "104",
+      "text": "所以……今天可以吃炸雞嗎？\n（艾力克斯看她。）" },
 
-    { "id": "a7_02_1", "type": "narration", "char": "char_alex",
-      "text": "（艾力克斯看她。）" },
+    { "id": "a7_105", "type": "dialogue", "speaker": "alex", "screen": "105",
+      "text": "可以。\n（諾克圖婭眼睛亮起。）" },
 
-    { "id": "a7_03", "type": "dialogue", "speaker": "alex",
-      "text": "可以。" },
-
-    { "id": "a7_03_1", "type": "narration", "char": "char_noctua",
-      "text": "（諾克圖婭眼睛亮起。）" },
-
-    { "id": "a7_04", "type": "dialogue", "speaker": "alex",
+    { "id": "a7_106", "type": "dialogue", "speaker": "alex", "screen": "106",
       "text": "前提是先看標籤。" },
 
-    { "id": "a7_05", "type": "dialogue", "speaker": "noctua",
-      "text": "……喔。" },
-
-    { "id": "a7_05_1", "type": "narration", "char": "char_bryer",
-      "text": "（布利爾忍不住笑。）" },
+    { "id": "a7_107", "type": "dialogue", "speaker": "noctua", "screen": "107",
+      "text": "……喔。\n（布利爾忍不住笑。）" },
 
     { "id": "a7_letter", "type": "caption",
       "lines": ["突然。", "門縫底下滑進一封信。", "三人同時看過去。"] },
@@ -47,16 +38,13 @@
     { "id": "a7_x", "type": "caption", "style": "big",
       "lines": ["X"] },
 
-    { "id": "a7_06_0", "type": "narration", "char": "char_alex",
+    { "id": "a7_108-1", "type": "narration", "screen": "108-1",
       "text": "（艾力克斯皺眉。）" },
 
-    { "id": "a7_06", "type": "dialogue", "speaker": "noctua",
-      "text": "新的案件？" },
+    { "id": "a7_108", "type": "dialogue", "speaker": "noctua", "screen": "108",
+      "text": "新的案件？\n（艾力克斯打開信。）" },
 
-    { "id": "a7_07_0", "type": "narration", "char": "char_alex",
-      "text": "（艾力克斯打開信。畫面慢慢拉遠。）" },
-
-    { "id": "a7_07", "type": "dialogue", "speaker": "alex", "bgm": "",
+    { "id": "a7_109", "type": "dialogue", "speaker": "alex", "screen": "109", "bgm": "",
       "text": "看來……\n我們還有工作。" },
 
     { "id": "a7_end", "type": "end" }

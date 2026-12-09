@@ -1,36 +1,53 @@
 <script setup>
-// 標題畫面：遊戲名稱、章節名稱、開始遊戲
-// 背景圖可在 src/data/assets.json 設定 "title_bg"（未設定時使用深色漸層與齒輪裝飾）
+// 標題畫面：整張主視覺（含遊戲名稱）＋ Start 按鍵
+// 素材：docs/素材/遊戲主畫面（npm run assets 轉成 title/…，按鍵位置對照 src/data/layers.generated.json）
+//   遊戲主畫面：整張背景；按鍵：紅色按鍵底圖；按鍵文字：「Start」；對位用：參考圖，不打包
+// 素材缺少時改用深色漸層＋齒輪裝飾與文字標題
 import { computed } from 'vue'
 import AssetImage from './AssetImage.vue'
+import layers from '../data/layers.generated.json'
 import { resolveAsset } from '../engine/assets.js'
 import { shouldShowHomeScreenHint } from '../engine/fullscreen.js'
 
 const emit = defineEmits(['start'])
-const hasBg = computed(() => !resolveAsset('title_bg').missing)
+const hasArt = computed(() => !resolveAsset('title/遊戲主畫面').missing && !!layers['title/按鍵'])
+
+// 依原畫布上的位置（%）擺放
+function layerStyle(key) {
+  const l = layers[key]
+  if (!l) return {}
+  return { left: `${l.x}%`, top: `${l.y}%`, width: `${l.w}%`, height: `${l.h}%` }
+}
 </script>
 
 <template>
   <div class="title-screen">
-    <div v-if="hasBg" class="bg"><AssetImage src="title_bg" kind="bg" /></div>
+    <template v-if="hasArt">
+      <AssetImage class="art" src="title/遊戲主畫面" kind="bg" />
+      <button class="art-start" :style="layerStyle('title/按鍵')" aria-label="開始遊戲" @click="emit('start')">
+        <AssetImage class="fill" src="title/按鍵" kind="bg" />
+      </button>
+      <!-- 文字另外疊上，不吃點擊（點到文字也算按到按鍵） -->
+      <AssetImage class="art-text" :style="layerStyle('title/按鍵文字')" src="title/按鍵文字" kind="bg" />
+    </template>
+
     <template v-else>
       <div class="gear gear-a" aria-hidden="true"></div>
       <div class="gear gear-b" aria-hidden="true"></div>
+      <div class="center">
+        <p class="genre">2D 視覺小說 × 推理</p>
+        <h1 class="title">奧利亞密案</h1>
+        <p class="chapter">第一章　〈金色之下〉</p>
+        <button class="start" @click="emit('start')">開始遊戲</button>
+      </div>
     </template>
 
-    <div class="center">
-      <p class="genre">2D 視覺小說 × 推理</p>
-      <h1 class="title">奧利亞密案</h1>
-      <p class="chapter">第一章　〈金色之下〉</p>
-      <button class="start" @click="emit('start')">開始遊戲</button>
-
-      <!-- iPhone 在 Safari 中開啟時：提示加入主畫面以全螢幕遊玩 -->
-      <p v-if="shouldShowHomeScreenHint" class="home-hint">
-        想要全螢幕遊玩？點 Safari 的
-        <svg class="share" viewBox="0 0 24 24" aria-label="分享"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" /></svg>
-        分享 →「加入主畫面」，再從主畫面圖示開啟
-      </p>
-    </div>
+    <!-- iPhone 在 Safari 中開啟時：提示加入主畫面以全螢幕遊玩 -->
+    <p v-if="shouldShowHomeScreenHint" class="home-hint">
+      想要全螢幕遊玩？點 Safari 的
+      <svg class="share" viewBox="0 0 24 24" aria-label="分享"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" /></svg>
+      分享 →「加入主畫面」，再從主畫面圖示開啟
+    </p>
   </div>
 </template>
 
@@ -43,14 +60,44 @@ const hasBg = computed(() => !resolveAsset('title_bg').missing)
   color: #fff;
 }
 
-.bg {
+/* ── 主視覺版 ── */
+.art {
   position: absolute;
   inset: 0;
-  object-fit: cover;
-  opacity: 0.55;
+  width: 100%;
+  height: 100%;
+}
+.art-start {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.2s, filter 0.2s;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+.art-start:hover,
+.art-start:focus-visible {
+  animation: none;
+  filter: brightness(1.2);
+  outline: none;
+}
+.art-start:active {
+  transform: scale(0.97);
+}
+.fill,
+.art-text {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.art-text {
+  position: absolute;
+  pointer-events: none;
+  animation: breathe-text 2.4s ease-in-out infinite; /* 與按鍵同步 */
 }
 
-/* 背景齒輪：以虛線圓框加旋轉動畫表現蒸氣龐克感 */
+/* ── 無素材時的備用版 ── */
 .gear {
   position: absolute;
   border-radius: 50%;
@@ -71,7 +118,6 @@ const hasBg = computed(() => !resolveAsset('title_bg').missing)
   animation-direction: reverse;
   animation-duration: 28s;
 }
-
 .center {
   position: absolute;
   inset: 0;
@@ -81,7 +127,6 @@ const hasBg = computed(() => !resolveAsset('title_bg').missing)
   justify-content: center;
   text-align: center;
 }
-
 .genre {
   margin: 0 0 18px;
   color: #d9a6ff;
@@ -94,7 +139,6 @@ const hasBg = computed(() => !resolveAsset('title_bg').missing)
   font-size: 104px;
   letter-spacing: 0.18em;
   text-shadow: 0 0 24px rgba(217, 166, 255, 0.55), 0 4px 0 #000;
-  animation: glow 3s ease-in-out infinite;
 }
 .chapter {
   margin: 20px 0 80px;
@@ -102,16 +146,31 @@ const hasBg = computed(() => !resolveAsset('title_bg').missing)
   font-size: 32px;
   letter-spacing: 0.25em;
 }
+.start {
+  padding: 18px 72px;
+  border: 2px solid #d9a6ff;
+  background: rgba(58, 32, 62, 0.7);
+  color: #fff;
+  font-size: 32px;
+  letter-spacing: 0.3em;
+  cursor: pointer;
+}
 
+/* iPhone 全螢幕提示：放在畫面頂端中央，不擋住 Start 按鍵 */
 .home-hint {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 36px 0 0;
+  margin: 0;
   padding: 12px 28px;
+  white-space: nowrap;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
-  background: rgba(82, 84, 105, 0.45);
+  background: rgba(20, 12, 30, 0.75);
   color: rgba(255, 255, 255, 0.9);
   /* iPhone 在 Safari 中畫面會縮到約 3 成，字要夠大才看得清楚 */
   font-size: 30px;
@@ -127,28 +186,16 @@ const hasBg = computed(() => !resolveAsset('title_bg').missing)
   stroke-linejoin: round;
 }
 
-.start {
-  padding: 18px 72px;
-  border: 2px solid #d9a6ff;
-  background: rgba(58, 32, 62, 0.7);
-  color: #fff;
-  font-size: 32px;
-  letter-spacing: 0.3em;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
-}
-.start:hover,
-.start:focus-visible {
-  background: rgba(120, 60, 140, 0.85);
-  transform: scale(1.04);
-  outline: none;
-}
-
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-@keyframes glow {
-  0%, 100% { text-shadow: 0 0 24px rgba(217, 166, 255, 0.55), 0 4px 0 #000; }
-  50% { text-shadow: 0 0 40px rgba(217, 166, 255, 0.9), 0 4px 0 #000; }
+/* 呼吸燈：按鍵由暗轉亮並向外發出紅光，文字同時發白光 */
+@keyframes breathe {
+  0%, 100% { filter: brightness(0.8) drop-shadow(0 0 0 rgba(255, 60, 40, 0)); }
+  50% { filter: brightness(1.25) drop-shadow(0 0 28px rgba(255, 60, 40, 0.95)); }
+}
+@keyframes breathe-text {
+  0%, 100% { opacity: 0.75; filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.9)); }
 }
 </style>

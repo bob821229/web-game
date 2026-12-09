@@ -11,7 +11,7 @@
 
     { "id": "a6_88", "type": "dialogue", "speaker": "meus", "screen": "88", "text": "奧利亞需要金髓油。\n沒有它——" },
 
-    { "id": "a6_89", "type": "dialogue", "speaker": "meus", "screen": "89", "text": "這座城市就會停止。" },
+    { "id": "a6_89", "type": "dialogue", "speaker": "meus", "screen": "89", "text": "這座城市就會停止。\n（他直接將油桶砸碎。）" },
 
     { "id": "a6_89-1", "type": "caption", "screen": "89-1", "lines": ["轟——！", "黑色油液瞬間湧出。", "梅烏斯跳入油池。"], "sfx": "錘子" },
 

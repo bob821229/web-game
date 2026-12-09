@@ -22,7 +22,7 @@
     { "id": "a2_07", "type": "narration", "screen": "07",
       "text": "（艾力克斯開啟魔眼。）" },
 
-    { "id": "a2_07_1", "type": "narration", "screen": "07-1",
+    { "id": "a2_07-1", "type": "narration", "screen": "07-1",
       "text": "（魔眼動畫）" },
 
     { "id": "a2_08", "type": "dialogue", "speaker": "alex", "screen": "08",
@@ -205,14 +205,14 @@
 
     { "id": "a2_42_item", "type": "clue", "clueId": "document" },
 
-    { "id": "a2_42_1", "type": "dialogue", "speaker": "alex", "screen": "42-1",
+    { "id": "a2_42-1", "type": "dialogue", "speaker": "alex", "screen": "42-1",
       "text": "重新精煉？",
       "next": "a2_office" },
 
-    { "id": "a2_42_2", "type": "dialogue", "speaker": "noctua", "screen": "42-2",
+    { "id": "a2_42-2", "type": "dialogue", "speaker": "noctua", "screen": "42-2",
       "text": "這個呢？" },
 
-    { "id": "a2_42_3", "type": "dialogue", "speaker": "bryer", "screen": "42-3",
+    { "id": "a2_42-3", "type": "dialogue", "speaker": "bryer", "screen": "42-3",
       "text": "密碼。" },
 
     { "id": "a2_safe", "type": "minigame", "game": "SafeCracker",
@@ -242,7 +242,7 @@
     { "id": "a2_ledger_open", "type": "closeup", "title": "帳本", "image": "43-2（打開）",
       "lines": ["廢油收購 → 黑市商人 → 010 → 金髓油"] },
 
-    { "id": "a2_42_4", "type": "dialogue", "speaker": "alex", "screen": "42-4",
+    { "id": "a2_42-4", "type": "dialogue", "speaker": "alex", "screen": "42-4",
       "text": "找到了。" },
 
     { "id": "a2_ledger_item", "type": "clue", "clueId": "ledger" },
