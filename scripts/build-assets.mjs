@@ -67,6 +67,8 @@ const SKIP_WORDS = ['參考']
 const LAYER_DIRS = [
   { src: '大決戰', out: 'boss', scale: 2560 / 3508 },
   { src: '遊戲主畫面', out: 'title', scale: 2560 / 3508, quality: { 遊戲主畫面: QUALITY } }, // 標題畫面（TitleScreen.vue）
+  // 油的遊戲（劇本 h 72-1，OilStir.vue）：廚房、鍋子特寫三階段、勺子、手、顯影劑
+  { src: '油的遊戲', out: 'oil', scale: 2400 / 3508, quality: { 1: QUALITY, 2: QUALITY, 3: QUALITY } },
 ]
 const LAYERS_MANIFEST = path.join(ROOT, 'src', 'data', 'layers.generated.json')
 const LAYER_SKIP = ['對位用'] // 對位參考圖，不打包

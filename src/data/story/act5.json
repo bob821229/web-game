@@ -25,7 +25,11 @@
     { "id": "a5_72", "type": "dialogue", "speaker": "alex", "screen": "72", "text": "專心。" },
 
     { "id": "a5_mission", "type": "caption", "heading": "諾克圖婭的任務",
-      "lines": ["她偷偷拿出顯影劑。", "走到廚房。", "將顯影劑倒進油鍋。"] },
+      "lines": ["她偷偷拿出顯影劑。", "走到廚房。"] },
+
+    { "id": "a5_72-1", "type": "minigame", "game": "OilStir", "hideInventory": true,
+      "text": "72-1 油的遊戲：拿勺子 → 將顯影劑倒進油鍋 → 攪拌",
+      "onSuccess": "a5_reveal" },
 
     { "id": "a5_reveal", "type": "caption",
       "lines": ["原本金黃色的料理。", "突然——", "黑紫色開始蔓延。", "油液浮現彩虹油膜。", "整張餐桌全部變成黑紫色。"] },
