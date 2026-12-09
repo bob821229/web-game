@@ -36,8 +36,45 @@ function getCtx() {
   return ctx
 }
 
+// iPhone 側邊「靜音開關」打開時，Web Audio 預設會被靜音（<audio> 影音播放則不會）。
+// 解法：把音訊類型設為「播放」（iOS 17+ 的 navigator.audioSession），
+// 舊版 iOS 則同時用 <audio> 循環播放一段無聲音檔，讓 Safari 把整個頁面當成影音播放
+let silentEl = null
+function makeSilentWavUrl() {
+  const rate = 8000
+  const samples = rate / 2 // 0.5 秒
+  const buf = new ArrayBuffer(44 + samples)
+  const v = new DataView(buf)
+  const str = (o, s) => [...s].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)))
+  str(0, 'RIFF'); v.setUint32(4, 36 + samples, true); str(8, 'WAVE')
+  str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true)
+  v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true)
+  str(36, 'data'); v.setUint32(40, samples, true)
+  new Uint8Array(buf, 44).fill(128) // 8-bit 無聲
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }))
+}
+function bypassSilentSwitch() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'
+  } catch {
+    // 不支援就略過
+  }
+  if (silentEl) return
+  try {
+    silentEl = document.createElement('audio')
+    silentEl.setAttribute('x-webkit-airplay', 'deny')
+    silentEl.preload = 'auto'
+    silentEl.loop = true
+    silentEl.src = makeSilentWavUrl()
+    silentEl.play().catch(() => { silentEl = null }) // 失敗時下次點擊再試
+  } catch {
+    silentEl = null
+  }
+}
+
 // 手機瀏覽器必須在玩家點擊後才能出聲：在第一次點擊（例如「開始遊戲」）時呼叫
 export function unlockAudio() {
+  bypassSilentSwitch()
   const c = getCtx()
   if (c && c.state !== 'running') c.resume().catch(() => {})
 }
