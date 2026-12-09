@@ -3,8 +3,8 @@
 // 三段：
 //   ① 廚房（oil/72-1）：點流理台上的貓咪勺子 → 換成「勺子拿取後」，勺子進道具欄 → 點大鍋
 //   ② 鍋子特寫（oil/1）：把道具欄的顯影劑拖進鍋裡倒入
-//   ③ 按住鍋子畫圈攪拌（攪拌的手跟著手指），油色隨圈數 oil/1 → oil/2 → oil/3 漸變 → finish(true)
-// 手指游標：① 廚房用一般滑鼠游標；② 用「手」（手套）跟著滑鼠／手指移動；③ 換成「攪拌的手」
+//   ③ 點道具欄的勺子拿起來，按住鍋子畫圈攪拌（攪拌的手跟著手指），油色隨圈數 oil/1 → oil/2 → oil/3 漸變 → finish(true)
+// 手指游標：① 廚房用一般滑鼠游標；② 用「手」（手套）跟著滑鼠／手指移動；③ 點道具欄的勺子後換成「攪拌的手」
 // 素材由 scripts/build-assets.mjs 的圖層資料夾「油的遊戲」產生（裁掉透明邊）
 // params（皆選填）：
 //   turns：攪拌幾圈完成（預設 3）
@@ -36,11 +36,12 @@ const pointer = ref(null)    // { x, y }：畫面 %；null＝不顯示游標
 const dragging = ref(false)  // 正在拖顯影劑
 const pouring = ref(false)
 const stirring = ref(false)
+const spoonReady = ref(false) // 倒完顯影劑後，點道具欄的勺子才拿起來攪拌
 const progress = ref(0)      // 0～1：攪拌進度
 const prompt = computed(() => ({
   kitchen: spoonTaken.value ? '再點大鍋子，靠近一點。' : '找一個能攪拌的東西……',
   pour: pouring.value ? '倒進去了……' : '把顯影劑拖進油鍋裡。',
-  stir: '按住鍋子，畫圈攪拌！',
+  stir: spoonReady.value ? '按住鍋子，畫圈攪拌！' : '點道具欄的勺子，拿起來攪拌。',
   done: '油液浮現了彩虹油膜……',
 })[phase.value])
 
@@ -111,6 +112,11 @@ function drop(p) {
 }
 
 // ── ③ 攪拌 ──
+function equipSpoon(e) {
+  if (phase.value !== 'stir' || spoonReady.value) return
+  spoonReady.value = true
+  pointer.value = toPct(e)
+}
 let lastAngle = null
 let total = 0 // 累計轉過的角度（弧度，正負抵銷：要朝同一方向畫圈）
 function angleOf(p) {
@@ -150,7 +156,7 @@ const layer3 = computed(() => Math.max(0, (progress.value - 0.5) / 0.5))
 // ── 指標事件（滑鼠、觸控共用） ──
 function onDown(e) {
   pointer.value = toPct(e)
-  if (phase.value === 'stir') {
+  if (phase.value === 'stir' && spoonReady.value) {
     stirring.value = true
     lastAngle = null
     root.value.setPointerCapture?.(e.pointerId)
@@ -231,11 +237,10 @@ const oilBox = { left: `${OIL.cx - OIL.rx}%`, top: `${OIL.cy - OIL.ry}%`, width:
           <AssetImage class="fill" src="oil/顯影劑" kind="item" />
         </div>
 
-        <!-- 攪拌提示圈 -->
-        <!-- 攪拌提示：沿著油面橢圓流動的虛線＋繞圈的箭頭（沒按住時顯示） -->
+        <!-- 攪拌提示：沿著油面橢圓流動的虛線＋繞圈的箭頭（拿起勺子後、沒按住時顯示） -->
         <Transition name="fade">
           <svg
-            v-if="phase === 'stir' && !stirring"
+            v-if="phase === 'stir' && spoonReady && !stirring"
             class="stir-guide"
             :style="oilBox"
             :viewBox="`0 0 ${GUIDE.w} ${GUIDE.h}`"
@@ -257,13 +262,14 @@ const oilBox = { left: `${OIL.cx - OIL.rx}%`, top: `${OIL.cy - OIL.ry}%`, width:
     <p class="prompt">{{ prompt }}</p>
 
     <!-- 攪拌進度 -->
-    <div v-if="phase === 'stir' || phase === 'done'" class="meter">
+    <div v-if="spoonReady" class="meter">
       <div class="meter-fill" :style="{ width: `${progress * 100}%` }"></div>
     </div>
 
     <!-- 道具欄 -->
-    <div v-if="phase === 'kitchen' || phase === 'pour'" class="tray">
+    <div v-if="phase !== 'done' && !spoonReady" class="tray">
       <div
+        v-if="phase !== 'stir'"
         class="slot"
         :class="{ active: phase === 'pour' && !pouring, hidden: dragging || pouring }"
         @pointerdown.stop="startDrag"
@@ -272,7 +278,12 @@ const oilBox = { left: `${OIL.cx - OIL.rx}%`, top: `${OIL.cy - OIL.ry}%`, width:
         <span>顯影劑</span>
       </div>
       <Transition name="pop">
-        <div v-if="spoonTaken" class="slot">
+        <div
+          v-if="spoonTaken"
+          class="slot"
+          :class="{ active: phase === 'stir' }"
+          @pointerdown.stop="equipSpoon"
+        >
           <AssetImage class="fill contain" src="oil/勺子" kind="item" />
           <span>勺子</span>
         </div>
@@ -283,7 +294,7 @@ const oilBox = { left: `${OIL.cx - OIL.rx}%`, top: `${OIL.cy - OIL.ry}%`, width:
     <div v-if="dragging" class="cursor bottle" :style="bottleStyle">
       <AssetImage class="fill" src="oil/顯影劑" kind="item" />
     </div>
-    <div v-else-if="phase === 'stir' || phase === 'done'" class="cursor" :class="{ stirring }" :style="cursorStyle(STIR_HAND)">
+    <div v-else-if="spoonReady" class="cursor" :class="{ stirring }" :style="cursorStyle(STIR_HAND)">
       <AssetImage class="fill" src="oil/攪拌的手" kind="item" />
     </div>
     <div v-else-if="!pouring && phase !== 'kitchen'" class="cursor" :style="cursorStyle(HAND)">
