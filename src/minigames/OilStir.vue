@@ -23,7 +23,7 @@ const SPOON_SPOT = { x: 7, y: 28, w: 17, h: 18 }
 const POT_SPOT = { x: 12, y: 47, w: 39, h: 47 }
 
 // 鍋子特寫（oil/1～3，與畫面同比例）的油面橢圓，單位：畫面寬高的 %
-const OIL = { cx: 50.3, cy: 56, rx: 33, ry: 27 }
+const OIL = { cx: 50.3, cy: 58, rx: 33, ry: 27 }
 
 // 游標圖的大小（畫面 px）與「指尖」位置（圖寬高的比例）
 const HAND = { w: 127, h: 170, ax: 0.45, ay: 0.03 }
@@ -176,6 +176,13 @@ function onLeave() {
 function boxStyle(b) {
   return { left: `${b.x}%`, top: `${b.y}%`, width: `${b.w}%`, height: `${b.h}%` }
 }
+// 攪拌提示的橢圓：以畫面 px（1280×905）畫，避免非等比縮放讓箭頭變形；順時針一圈 GUIDE.sec 秒
+const GUIDE = { w: (OIL.rx * 2 * 1280) / 100, h: (OIL.ry * 2 * 905) / 100, scale: 0.72, sec: 2.4 }
+const guidePath = (() => {
+  const cx = GUIDE.w / 2, cy = GUIDE.h / 2
+  const rx = (GUIDE.w / 2) * GUIDE.scale, ry = (GUIDE.h / 2) * GUIDE.scale
+  return `M ${cx - rx} ${cy} A ${rx} ${ry} 0 1 1 ${cx + rx} ${cy} A ${rx} ${ry} 0 1 1 ${cx - rx} ${cy}`
+})()
 const oilBox = { left: `${OIL.cx - OIL.rx}%`, top: `${OIL.cy - OIL.ry}%`, width: `${OIL.rx * 2}%`, height: `${OIL.ry * 2}%` }
 </script>
 
@@ -224,7 +231,24 @@ const oilBox = { left: `${OIL.cx - OIL.rx}%`, top: `${OIL.cy - OIL.ry}%`, width:
         </div>
 
         <!-- 攪拌提示圈 -->
-        <div v-if="phase === 'stir' && progress < 0.08 && !stirring" class="stir-guide" :style="oilBox"></div>
+        <!-- 攪拌提示：沿著油面橢圓流動的虛線＋繞圈的箭頭（沒按住時顯示） -->
+        <Transition name="fade">
+          <svg
+            v-if="phase === 'stir' && !stirring"
+            class="stir-guide"
+            :style="oilBox"
+            :viewBox="`0 0 ${GUIDE.w} ${GUIDE.h}`"
+            aria-hidden="true"
+          >
+            <path id="oil-guide-path" class="guide-line" :d="guidePath" />
+            <g v-for="i in 2" :key="i">
+              <path class="guide-arrow" d="M -16 -16 L 6 0 L -16 16" />
+              <animateMotion :dur="`${GUIDE.sec}s`" :begin="`${(-GUIDE.sec * (i - 1)) / 2}s`" repeatCount="indefinite" rotate="auto">
+                <mpath href="#oil-guide-path" />
+              </animateMotion>
+            </g>
+          </svg>
+        </Transition>
         <div v-if="phase === 'done'" class="shine" :style="oilBox"></div>
       </div>
     </Transition>
@@ -358,14 +382,27 @@ const oilBox = { left: `${OIL.cx - OIL.rx}%`, top: `${OIL.cy - OIL.ry}%`, width:
 }
 .stir-guide {
   position: absolute;
-  border: 4px dashed rgba(255, 255, 255, 0.7);
-  border-radius: 50%;
+  overflow: visible;
   pointer-events: none;
-  transform: scale(0.7);
-  animation: spin 3s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
 }
-@keyframes spin {
-  to { transform: scale(0.7) rotate(360deg); }
+.guide-line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 2 26;
+  animation: flow 0.9s linear infinite;
+}
+@keyframes flow {
+  to { stroke-dashoffset: -28; }
+}
+.guide-arrow {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .shine {
   position: absolute;
