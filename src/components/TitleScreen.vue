@@ -1,15 +1,29 @@
+<script>
+let tappedOnce = false // 跨元件實例保留（回到標題時元件會重建）
+</script>
+
 <script setup>
 // 標題畫面：整張主視覺（含遊戲名稱）＋ Start 按鍵
 // 素材：docs/素材/遊戲主畫面（npm run assets 轉成 title/…，按鍵位置對照 src/data/layers.generated.json）
 //   遊戲主畫面：整張背景；按鍵：紅色按鍵底圖；按鍵文字：「Start」；對位用：參考圖，不打包
 // 素材缺少時改用深色漸層＋齒輪裝飾與文字標題
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import AssetImage from './AssetImage.vue'
 import layers from '../data/layers.generated.json'
 import { resolveAsset } from '../engine/assets.js'
+import { unlockAudio } from '../engine/audio.js'
 import { shouldShowHomeScreenHint } from '../engine/fullscreen.js'
 
 const emit = defineEmits(['start'])
+
+// 「點擊畫面開始」：手機瀏覽器要玩家點過畫面才能出聲，先點一下才顯示 Start、播放主畫面音樂
+// 只在第一次進入時出現（END 回到標題時聲音早已解鎖，不再顯示）
+const ready = ref(tappedOnce)
+function onTapToBegin() {
+  unlockAudio()
+  tappedOnce = true
+  ready.value = true
+}
 const hasArt = computed(() => !resolveAsset('title/遊戲主畫面').missing && !!layers['title/按鍵'])
 
 // 依原畫布上的位置（%）擺放
@@ -24,11 +38,13 @@ function layerStyle(key) {
   <div class="title-screen">
     <template v-if="hasArt">
       <AssetImage class="art" src="title/遊戲主畫面" kind="bg" />
-      <button class="art-start" :style="layerStyle('title/按鍵')" aria-label="開始遊戲" @click="emit('start')">
-        <AssetImage class="fill" src="title/按鍵" kind="bg" />
-      </button>
-      <!-- 文字另外疊上，不吃點擊（點到文字也算按到按鍵） -->
-      <AssetImage class="art-text" :style="layerStyle('title/按鍵文字')" src="title/按鍵文字" kind="bg" />
+      <template v-if="ready">
+        <button class="art-start" :style="layerStyle('title/按鍵')" aria-label="開始遊戲" @click="emit('start')">
+          <AssetImage class="fill" src="title/按鍵" kind="bg" />
+        </button>
+        <!-- 文字另外疊上，不吃點擊（點到文字也算按到按鍵） -->
+        <AssetImage class="art-text" :style="layerStyle('title/按鍵文字')" src="title/按鍵文字" kind="bg" />
+      </template>
     </template>
 
     <template v-else>
@@ -38,9 +54,16 @@ function layerStyle(key) {
         <p class="genre">2D 視覺小說 × 推理</p>
         <h1 class="title">奧利亞密案</h1>
         <p class="chapter">第一章　〈金色之下〉</p>
-        <button class="start" @click="emit('start')">開始遊戲</button>
+        <button v-if="ready" class="start" @click="emit('start')">開始遊戲</button>
       </div>
     </template>
+
+    <!-- 點擊畫面開始：蓋住整個畫面，點一下後淡出 -->
+    <transition name="tap-fade">
+      <div v-if="!ready" class="tap-cover" role="button" aria-label="點擊畫面開始" @click="onTapToBegin">
+        <p class="tap-text">— 點擊畫面開始 —</p>
+      </div>
+    </transition>
 
     <!-- iPhone 在 Safari 中開啟時：提示加入主畫面以全螢幕遊玩 -->
     <p v-if="shouldShowHomeScreenHint" class="home-hint">
@@ -95,6 +118,36 @@ function layerStyle(key) {
   position: absolute;
   pointer-events: none;
   animation: breathe-text 2.4s ease-in-out infinite; /* 與按鍵同步 */
+}
+
+/* ── 點擊畫面開始 ── */
+.tap-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 14%;
+  background: rgba(8, 4, 14, 0.55);
+  cursor: pointer;
+}
+.tap-text {
+  margin: 0;
+  color: #fff;
+  font-size: 44px;
+  letter-spacing: 0.3em;
+  text-shadow: 0 0 16px rgba(0, 0, 0, 0.9), 0 2px 0 #000;
+  animation: tap-blink 2s ease-in-out infinite;
+}
+.tap-fade-leave-active {
+  transition: opacity 0.6s ease;
+}
+.tap-fade-leave-to {
+  opacity: 0;
+}
+@keyframes tap-blink {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
 }
 
 /* ── 無素材時的備用版 ── */
