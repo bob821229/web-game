@@ -42,6 +42,20 @@ const WHITE_BG = new Set(['43-2（打開）', '44-1'])
 // 動畫只播放一次、停在最後一格（不循環）；其他動畫預設無限循環
 const ANIM_ONCE = new Set(['07-1'])
 
+// 在整張畫面圖上補字（不修改 docs/素材 原檔，轉檔時才疊上）；座標為原圖 3508×2480 像素
+// 名牌：黑框 x 230～630、文字底線約 y 1692，字型與其他名牌（例 72「艾力克斯」）對齊
+// 美術若之後在原圖補上字，記得把這裡的設定刪掉，避免重複
+const NAMEPLATE = { x: 430, y: 1694, size: 72 }
+const TEXT_OVERLAYS = {
+  73: [{ ...NAMEPLATE, text: '全場' }], // 原圖名牌空白，劇本說話者為「全場」
+}
+function overlaySvg(width, height, items) {
+  const esc = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
+  const texts = items.map((t) =>
+    `<text x="${t.x}" y="${t.y}" text-anchor="middle" font-family="Noto Serif TC, PMingLiU, serif" font-weight="900" font-size="${t.size}" fill="#efefef">${esc(t.text)}</text>`)
+  return Buffer.from(`<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">${texts.join('')}</svg>`)
+}
+
 // 檔名含這些字的圖片是給開發參考用的（例：「彈窗樣式參考.jpg」），不打包進遊戲
 const SKIP_WORDS = ['參考']
 
@@ -130,6 +144,9 @@ async function convert(src, out, name) {
   const meta = await sharp(src, { animated: true }).metadata()
   const animated = (meta.pages ?? 1) > 1
   const size = animated ? MAX_SIZE_ANIM : MAX_SIZE
+  if (!animated && TEXT_OVERLAYS[name]) {
+    src = await sharp(src).composite([{ input: overlaySvg(meta.width, meta.height, TEXT_OVERLAYS[name]) }]).png().toBuffer()
+  }
   await sharp(src, { animated })
     .resize({ width: size, height: size, fit: 'inside', withoutEnlargement: true })
     .webp({ quality: animated ? 70 : QUALITY, effort: animated ? 2 : 4, ...(ANIM_ONCE.has(name) && { loop: 1 }) })
