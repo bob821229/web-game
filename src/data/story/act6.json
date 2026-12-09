@@ -7,7 +7,7 @@
 
     { "id": "a6_86", "type": "narration", "screen": "86", "text": "（梅烏斯突然抓住桌上的油桶。）" },
 
-    { "id": "a6_87", "type": "dialogue", "speaker": "meus", "screen": "87", "text": "你們以為……\n只要公開這些東西，就能毀掉我的一切？" },
+    { "id": "a6_87", "type": "dialogue", "speaker": "meus", "screen": "87", "text": "你們以為……\n只要公開這些東西，就能毀掉我的一切？\n（他笑了。）" },
 
     { "id": "a6_88", "type": "dialogue", "speaker": "meus", "screen": "88", "text": "奧利亞需要金髓油。\n沒有它——" },
 

@@ -10,15 +10,15 @@
 
     { "id": "a5_65", "type": "narration", "screen": "65", "text": "（梅烏斯站在舞台中央。）" },
 
-    { "id": "a5_66", "type": "dialogue", "speaker": "meus", "screen": "66", "text": "各位。" },
+    { "id": "a5_66", "type": "dialogue", "speaker": "meus", "screen": "66", "text": "各位。\n（全場安靜。）" },
 
     { "id": "a5_67", "type": "narration", "screen": "67", "text": "（他舉起酒杯。）" },
 
-    { "id": "a5_68", "type": "dialogue", "speaker": "meus", "screen": "68", "text": "金髓油是奧利亞最大的驕傲。" },
+    { "id": "a5_68", "type": "dialogue", "speaker": "meus", "screen": "68", "text": "金髓油是奧利亞最大的驕傲。\n（全場鼓掌。）" },
 
     { "id": "a5_69", "type": "dialogue", "speaker": "meus", "screen": "69", "text": "它讓普通的食物變得更加美味。\n也讓我們的城市更加繁榮。" },
 
-    { "id": "a5_70", "type": "dialogue", "speaker": "bryer", "screen": "70", "text": "我討厭這種地方。" },
+    { "id": "a5_70", "type": "dialogue", "speaker": "bryer", "screen": "70", "text": "（鏡頭帶到人們享用料理。）\n我討厭這種地方。" },
 
     { "id": "a5_71", "type": "dialogue", "speaker": "noctua", "screen": "71", "text": "我也是。" },
 
@@ -34,11 +34,11 @@
 
     { "id": "a5_74", "type": "narration", "screen": "74", "text": "（梅烏斯看著料理。表情第一次變了。）" },
 
-    { "id": "a5_75", "type": "dialogue", "speaker": "meus", "screen": "75", "text": "……你們。" },
+    { "id": "a5_75", "type": "dialogue", "speaker": "meus", "screen": "75", "text": "……你們。\n（艾力克斯走出人群。）" },
 
     { "id": "a5_76", "type": "dialogue", "speaker": "alex", "screen": "76", "text": "金髓油。\n根本不是什麼城市驕傲。" },
 
-    { "id": "a5_77", "type": "dialogue", "speaker": "alex", "screen": "77", "text": "是用廢油製成的。" },
+    { "id": "a5_77", "type": "dialogue", "speaker": "alex", "screen": "77", "text": "（他把帳本丟到桌上。）\n是用廢油製成的。" },
 
     { "id": "a5_78", "type": "dialogue", "speaker": "meus", "screen": "78", "text": "住口。" },
 
@@ -50,7 +50,7 @@
 
     { "id": "a5_82", "type": "dialogue", "speaker": "bryer", "screen": "82", "text": "是你？" },
 
-    { "id": "a5_83", "type": "dialogue", "speaker": "adrian", "screen": "83", "text": "但你們還漏了一件事。" },
+    { "id": "a5_83", "type": "dialogue", "speaker": "adrian", "screen": "83", "text": "但你們還漏了一件事。\n（他看向梅烏斯。）" },
 
     { "id": "a5_84", "type": "dialogue", "speaker": "alex", "screen": "84", "text": "什麼實驗？" },
 
