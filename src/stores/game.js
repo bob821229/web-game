@@ -3,11 +3,12 @@ import { defineStore } from 'pinia'
 import {
   AUTO_TYPES, StoryError, defaultNext, getNode, resolveSpeaker, resolveTarget,
 } from '../engine/storyRunner.js'
-import { resolveAsset } from '../engine/assets.js'
+import { prefetchAsset, resolveAsset } from '../engine/assets.js'
 import { playSfx } from '../engine/audio.js'
 
 const START = 'act1'
 const MAX_AUTO_STEPS = 100 // 防止 jump 互相指向造成無窮迴圈
+const PREFETCH_AHEAD = 4   // 預先下載後面幾個節點的畫面圖（手機網路換頁不黑屏）
 
 export const useGameStore = defineStore('game', {
   state: () => ({
@@ -60,7 +61,7 @@ export const useGameStore = defineStore('game', {
           this.applyAudio(node)
           this.playNodeSfx(node)
 
-          if (!AUTO_TYPES.has(node.type)) return
+          if (!AUTO_TYPES.has(node.type)) return this.prefetchAhead(actId, nodeId)
           if (node.type === 'clue') this.addClue(node.clueId)
           if (node.type === 'scene') this.applySceneNode(node)
           const next = node.type === 'jump' ? node.next : defaultNext(actId, nodeId)
@@ -69,6 +70,23 @@ export const useGameStore = defineStore('game', {
         throw new StoryError(`連續自動跳轉超過 ${MAX_AUTO_STEPS} 次，可能有 jump 互相指向`)
       } catch (e) {
         this.fail(e)
+      }
+    },
+
+    // 沿著劇情往後看幾個節點，預先下載整張畫面圖；遇到選項或結尾就停（只是優化，出錯不影響遊戲）
+    prefetchAhead(actId, nodeId) {
+      try {
+        for (let i = 0; i < PREFETCH_AHEAD; i++) {
+          const node = getNode(actId, nodeId)
+          if (node.type === 'choice' || node.type === 'end') return
+          const next = node.next ?? node.onSuccess ?? node.params?.next ?? defaultNext(actId, nodeId)
+          ;({ actId, nodeId } = resolveTarget(next, actId))
+          const target = getNode(actId, nodeId)
+          if (target.screen) prefetchAsset(target.screen)
+          if (target.bg) prefetchAsset(target.bg)
+        }
+      } catch {
+        // 預載失敗不處理
       }
     },
 

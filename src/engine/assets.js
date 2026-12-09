@@ -57,3 +57,14 @@ export function findMissingAssets(refs) {
   }
   return [...missing]
 }
+
+// 預先下載圖片（瀏覽器快取），讓換頁時整張畫面圖能立刻顯示；同一張只下載一次
+const prefetched = new Set()
+export function prefetchAsset(ref) {
+  const { url, missing } = resolveAsset(ref)
+  if (!url || missing || prefetched.has(url)) return
+  prefetched.add(url)
+  const img = new Image()
+  img.decoding = 'async'
+  img.src = url
+}
