@@ -4,7 +4,7 @@
 //   ① 廚房（oil/72-1）：點流理台上的貓咪勺子 → 換成「勺子拿取後」，勺子進道具欄 → 點大鍋
 //   ② 鍋子特寫（oil/1）：把道具欄的顯影劑拖進鍋裡倒入
 //   ③ 按住鍋子畫圈攪拌（攪拌的手跟著手指），油色隨圈數 oil/1 → oil/2 → oil/3 漸變 → finish(true)
-// 手指游標：①② 用「手」跟著滑鼠／手指移動；③ 換成「攪拌的手」
+// 手指游標：① 廚房用一般滑鼠游標；② 用「手」（手套）跟著滑鼠／手指移動；③ 換成「攪拌的手」
 // 素材由 scripts/build-assets.mjs 的圖層資料夾「油的遊戲」產生（裁掉透明邊）
 // params（皆選填）：
 //   turns：攪拌幾圈完成（預設 3）
@@ -190,6 +190,7 @@ const oilBox = { left: `${OIL.cx - OIL.rx}%`, top: `${OIL.cy - OIL.ry}%`, width:
   <div
     ref="root"
     class="oil-game"
+    :class="{ 'in-kitchen': phase === 'kitchen' }"
     @pointerdown="onDown"
     @pointermove="onMove"
     @pointerup="onUp"
@@ -285,7 +286,7 @@ const oilBox = { left: `${OIL.cx - OIL.rx}%`, top: `${OIL.cy - OIL.ry}%`, width:
     <div v-else-if="phase === 'stir' || phase === 'done'" class="cursor" :class="{ stirring }" :style="cursorStyle(STIR_HAND)">
       <AssetImage class="fill" src="oil/攪拌的手" kind="item" />
     </div>
-    <div v-else-if="!pouring" class="cursor" :style="cursorStyle(HAND)">
+    <div v-else-if="!pouring && phase !== 'kitchen'" class="cursor" :style="cursorStyle(HAND)">
       <AssetImage class="fill" src="oil/手" kind="item" />
     </div>
   </div>
@@ -300,6 +301,14 @@ const oilBox = { left: `${OIL.cx - OIL.rx}%`, top: `${OIL.cy - OIL.ry}%`, width:
   touch-action: none;
   user-select: none;
   cursor: none;
+}
+/* 廚房：用一般滑鼠游標，熱區顯示手指；進入鍋子特寫後才換成手套游標 */
+.oil-game.in-kitchen {
+  cursor: default;
+}
+.oil-game.in-kitchen .spot,
+.oil-game.in-kitchen .slot {
+  cursor: pointer;
 }
 .fill {
   position: absolute;
