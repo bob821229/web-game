@@ -17,7 +17,12 @@ const GROUPS = [
   { src: '背景音樂', out: 'bgm', bitrate: '128k' },
   { src: '音效', out: 'sfx', bitrate: '96k' },
 ]
-const MEDIA_EXT = new Set(['.mp3', '.m4a', '.aac', '.wav', '.ogg', '.flac', '.mp4', '.mov', '.webm'])
+// 個別檔案的轉檔設定（覆蓋上面的位元率）：檔案長的音樂壓小一點，手機網路才不會等太久
+// ac：聲道數（1＝單聲道，同樣位元率下音質較好、手機喇叭聽不出差別）
+const OVERRIDES = {
+  主畫面: { bitrate: '48k', ac: 1 }, // 約 1 分 53 秒，128k 立體聲要 1.7MB → 約 0.65MB
+}
+const MEDIA_EXT =new Set(['.mp3', '.m4a', '.aac', '.wav', '.ogg', '.flac', '.mp4', '.mov', '.webm'])
 
 // 修掉頭尾低於 -50dB 的空白（錄影開頭/結尾常有一小段無聲）
 const TRIM = 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse'
@@ -60,8 +65,10 @@ async function main() {
         skipped++
         continue
       }
-      // -vn 丟掉影像；44.1kHz 立體聲 mp3
-      const r = run(['-y', '-i', src, '-vn', '-af', TRIM, '-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', g.bitrate, out])
+      // -vn 丟掉影像；44.1kHz 立體聲 mp3（OVERRIDES 可個別調整）
+      const opt = OVERRIDES[name] ?? {}
+      const r = run(['-y', '-i', src, '-vn', '-af', TRIM, '-ar', '44100', '-ac', String(opt.ac ?? 2),
+        '-c:a', 'libmp3lame', '-b:a', opt.bitrate ?? g.bitrate, out])
       if (!r.ok) {
         console.error(`✗ ${g.src}/${file} 轉檔失敗：\n${r.log.split('\n').slice(-5).join('\n')}`)
         continue
