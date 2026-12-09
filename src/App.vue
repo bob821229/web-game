@@ -20,8 +20,14 @@ import { enterFullscreen } from './engine/fullscreen.js'
 import { playBgm, unlockAudio } from './engine/audio.js'
 
 const game = useGameStore()
-// 背景音樂跟著劇情節點的 bgm 切換；回到標題畫面時停止
-watch(() => game.bgm, (name) => playBgm(name, { fade: game.bgmFade }), { immediate: true })
+// 背景音樂：標題畫面播「主畫面」；開始遊戲後跟著劇情節點的 bgm 切換
+// （手機瀏覽器要等玩家第一次點擊才會出聲，在那之前音樂會先載入、等待解鎖）
+const TITLE_BGM = '主畫面'
+watch(
+  () => (game.started ? game.bgm : TITLE_BGM),
+  (name) => playBgm(name, { fade: game.started ? game.bgmFade : undefined }),
+  { immediate: true },
+)
 // 開發測試：網址加 ?start=act1:t_005 可略過標題畫面，直接從指定節點開始
 const startParam = new URLSearchParams(window.location.search).get('start')
 if (startParam) game.start(startParam)
