@@ -2,7 +2,7 @@
   "act": "act5",
   "title": "第五幕 豪華晚宴（劇本：docs/劇情對話詳細.pdf）",
   "nodes": [
-    { "id": "a5_title", "type": "caption", "heading": "第五幕", "bgm": "晚宴",
+    { "id": "a5_title", "type": "caption", "heading": "第五幕", "bgm": "宴會上",
       "lines": ["豪華晚宴"] },
 
     { "id": "a5_hall", "type": "caption",
@@ -14,7 +14,7 @@
 
     { "id": "a5_67", "type": "narration", "screen": "67", "text": "（他舉起酒杯。）" },
 
-    { "id": "a5_68", "type": "dialogue", "speaker": "meus", "screen": "68", "text": "金髓油是奧利亞最大的驕傲。\n（全場鼓掌。）" },
+    { "id": "a5_68", "type": "dialogue", "speaker": "meus", "screen": "68", "sfx": "掌聲", "text": "金髓油是奧利亞最大的驕傲。\n（全場鼓掌。）" },
 
     { "id": "a5_69", "type": "dialogue", "speaker": "meus", "screen": "69", "text": "它讓普通的食物變得更加美味。\n也讓我們的城市更加繁榮。" },
 

@@ -10,7 +10,7 @@
 
     { "id": "a4_59", "type": "dialogue", "speaker": "bryer", "screen": "59", "text": "開始運行了。" },
 
-    { "id": "a4_02", "type": "caption",
+    { "id": "a4_02", "type": "caption", "sfx": { "name": "蒸氣", "maxSec": 4 },
       "lines": ["蒸氣上升。", "液體滴落。"] },
 
     { "id": "a4_beep", "type": "caption", "sfx": { "name": "警報聲", "maxSec": 3  },

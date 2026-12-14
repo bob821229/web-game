@@ -41,7 +41,7 @@
     { "id": "a7_108-1", "type": "narration", "screen": "108-1",
       "text": "（艾力克斯皺眉。）" },
 
-    { "id": "a7_108", "type": "dialogue", "speaker": "noctua", "screen": "108",
+    { "id": "a7_108", "type": "dialogue", "speaker": "noctua", "screen": "108", "sfx": "信封開啟聲",
       "text": "新的案件？\n（艾力克斯打開信。）" },
 
     { "id": "a7_109", "type": "dialogue", "speaker": "alex", "screen": "109", "bgm": "",

@@ -17,7 +17,7 @@ import MuteButton from './components/MuteButton.vue'
 import EndScreen from './components/EndScreen.vue'
 import { useGameStore } from './stores/game.js'
 import { enterFullscreen } from './engine/fullscreen.js'
-import { playBgm, unlockAudio } from './engine/audio.js'
+import { playBgm, playSfx, unlockAudio } from './engine/audio.js'
 
 const game = useGameStore()
 // 背景音樂：標題畫面播「主畫面」；開始遊戲後跟著劇情節點的 bgm 切換
@@ -35,6 +35,7 @@ if (startParam) game.start(startParam)
 // 開始遊戲：手機（Android／iPad）同時進入全螢幕並鎖定橫向
 function onStart() {
   unlockAudio()
+  playSfx('遊戲開始按鍵')
   enterFullscreen()
   game.start()
 }

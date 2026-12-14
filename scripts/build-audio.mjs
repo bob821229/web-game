@@ -22,6 +22,8 @@ const GROUPS = [
 const OVERRIDES = {
   主畫面: { bitrate: '48k', ac: 1 }, // 約 1 分 53 秒，128k 立體聲要 1.7MB → 約 0.65MB
 }
+// 不轉檔的來源檔（檔名不含副檔名）：與其他檔案內容重複的備份
+const SKIP = new Set(['遊戲開始按鍵聲.']) // 與「遊戲開始按鍵.mp3」相同
 const MEDIA_EXT =new Set(['.mp3', '.m4a', '.aac', '.wav', '.ogg', '.flac', '.mp4', '.mov', '.webm'])
 
 // 修掉頭尾低於 -50dB 的空白（錄影開頭/結尾常有一小段無聲）
@@ -59,6 +61,7 @@ async function main() {
     const files = (await readdir(srcDir)).filter((f) => MEDIA_EXT.has(path.extname(f).toLowerCase()))
     for (const file of files) {
       const name = path.basename(file, path.extname(file))
+      if (SKIP.has(name)) continue
       const src = path.join(srcDir, file)
       const out = path.join(outDir, `${name}.mp3`)
       if (!forceAll && existsSync(out) && (await stat(out)).mtimeMs >= (await stat(src)).mtimeMs) {

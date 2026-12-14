@@ -5,7 +5,7 @@
     { "id": "a6_title", "type": "caption", "heading": "第六幕",
       "lines": ["最終決戰"] },
 
-    { "id": "a6_86", "type": "narration", "screen": "86", "text": "（梅烏斯突然抓住桌上的油桶。）" },
+    { "id": "a6_86", "type": "narration", "screen": "86", "bgm": "大決戰", "text": "（梅烏斯突然抓住桌上的油桶。）" },
 
     { "id": "a6_87", "type": "dialogue", "speaker": "meus", "screen": "87", "text": "你們以為……\n只要公開這些東西，就能毀掉我的一切？\n（他笑了。）" },
 

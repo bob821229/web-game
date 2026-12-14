@@ -62,7 +62,7 @@
     { "id": "a2_title", "type": "caption", "heading": "第二幕",
       "lines": ["委託開始"] },
 
-    { "id": "a2_000a", "type": "caption",
+    { "id": "a2_000a", "type": "caption", "sfx": "木門開啟聲",
       "lines": ["偵探社門突然被推開。", "一名神秘委託人走進來。"] },
 
     { "id": "a2_000b", "type": "caption",

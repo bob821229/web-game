@@ -22,7 +22,7 @@
     { "id": "a2_07", "type": "narration", "screen": "07",
       "text": "（艾力克斯開啟魔眼。）" },
 
-    { "id": "a2_07-1", "type": "narration", "screen": "07-1",
+    { "id": "a2_07-1", "type": "narration", "screen": "07-1", "sfx": "魔眼開啟",
       "text": "（魔眼動畫）" },
 
     { "id": "a2_08", "type": "dialogue", "speaker": "alex", "screen": "08",
@@ -137,7 +137,7 @@
     { "id": "a2_37", "type": "dialogue", "speaker": "bryer", "screen": "37",
       "text": "潛入成功！" },
 
-    { "id": "a2_38", "type": "caption", "screen": "38",
+    { "id": "a2_38", "type": "caption", "screen": "38", "sfx": "馬車聲",
       "lines": ["三人一路追蹤送貨馬車。", "蒸氣機械車穿過城市。", "最後進入一棟商會建築。"] },
 
     { "id": "a2_39", "type": "dialogue", "speaker": "courier", "screen": "39", "bgm": "保險箱",
