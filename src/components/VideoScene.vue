@@ -5,7 +5,8 @@
 // 影片載入失敗時直接顯示「▼」，點擊可繼續，不會卡住劇情
 // cues：播到指定秒數時播放音效，例：[{ "at": 1.45, "sfx": { "name": "齒輪機器運轉聲", "maxSec": 4 } }]
 //       sfx 寫法與節點的 sfx 相同；點擊跳到最後一格時，還沒播到的音效就不播
-// autoNext：true 時自然播完就自動進下一個節點，不用點擊（例：新聞快訊）；播放中點擊一樣跳到最後一格
+// autoNext：true 時自然播完就自動進下一個節點，不用點擊；播放中點擊一樣跳到最後一格
+// loop：true 時影片不斷循環，一開始就顯示「▼」，點擊直接進下一個節點（例：新聞快訊逐則點擊）
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { assetUrl } from '../engine/assets.js'
 import { playSfx } from '../engine/audio.js'
@@ -14,7 +15,8 @@ const props = defineProps({ node: { type: Object, required: true } })
 const emit = defineEmits(['advance'])
 
 const el = ref(null)
-const ended = ref(false)
+const loop = !!props.node.loop
+const ended = ref(loop) // 循環影片沒有「播完」，一開始就可以點擊往下
 const src = assetUrl(`video/${props.node.video}.mp4`)
 
 // 依影片目前時間播放 cues 裡的音效（用 requestAnimationFrame 追時間，比 timeupdate 準）
@@ -64,6 +66,7 @@ function onKey(e) {
 onMounted(() => {
   window.addEventListener('keydown', onKey)
   // 部分瀏覽器（省電模式等）擋自動播放：play() 失敗就當作已播完，玩家點擊即可繼續
+  if (loop) return el.value?.play()?.catch(() => {})
   el.value?.play()?.then(() => { if (cues.length) raf = requestAnimationFrame(watchCues) }).catch(() => finish())
 })
 onBeforeUnmount(() => {
@@ -77,6 +80,7 @@ onBeforeUnmount(() => {
     <video
       ref="el"
       :src="src"
+      :loop="loop"
       muted
       playsinline
       webkit-playsinline

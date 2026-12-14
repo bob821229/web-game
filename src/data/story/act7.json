@@ -5,8 +5,17 @@
     { "id": "a7_title", "type": "caption", "heading": "第七幕",
       "lines": ["大結局"] },
 
-    { "id": "a7_news", "type": "video", "video": "m-1", "autoNext": true,
-      "note": "劇本 m-1 新聞快訊：docs/素材/m-1新聞 20 張圖由 npm run video 組成影片，4 則新聞（金髓油全面下架／黑心商會遭到查封／大量患者接受治療／梅烏斯遭到逮捕）各約 2 秒，播完自動往下" },
+    { "id": "a7_news", "type": "video", "video": "m-1-1", "loop": true,
+      "note": "劇本 m-1 新聞快訊第 1 則（金髓油全面下架）：docs/素材/m-1新聞 第 1～5 張圖由 npm run video 組成 m-1-1.mp4，循環播放，點擊換下一則" },
+
+    { "id": "a7_news2", "type": "video", "video": "m-1-2", "loop": true,
+      "note": "劇本 m-1 新聞快訊第 2 則（黑心商會遭到查封）：docs/素材/m-1新聞 第 6～10 張圖由 npm run video 組成 m-1-2.mp4，循環播放，點擊換下一則" },
+
+    { "id": "a7_news3", "type": "video", "video": "m-1-3", "loop": true,
+      "note": "劇本 m-1 新聞快訊第 3 則（大量患者接受治療）：docs/素材/m-1新聞 第 11～15 張圖由 npm run video 組成 m-1-3.mp4，循環播放，點擊換下一則" },
+
+    { "id": "a7_news4", "type": "video", "video": "m-1-4", "loop": true,
+      "note": "劇本 m-1 新聞快訊第 4 則（梅烏斯遭到逮捕）：docs/素材/m-1新聞 第 16～20 張圖由 npm run video 組成 m-1-4.mp4，循環播放，點擊換下一則" },
 
     { "id": "a7_city", "type": "caption",
       "lines": ["城市重新恢復。", "街上的煙囪依舊運轉。", "但這一次，食品攤販換上了新的油。"] },
