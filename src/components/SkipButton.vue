@@ -7,7 +7,7 @@ import { useGameStore } from '../stores/game.js'
 const SHOW_DELAY = 1000
 
 const game = useGameStore()
-const inSegment = computed(() => !game.error && game.node?.type === 'caption')
+const inSegment = computed(() => !game.error && ['caption', 'video'].includes(game.node?.type))
 const visible = ref(false)
 let timer = null
 

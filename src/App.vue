@@ -7,6 +7,7 @@ import DebugNodeView from './components/DebugNodeView.vue'
 import MinigameHost from './components/MinigameHost.vue'
 import TapToAdvance from './components/TapToAdvance.vue'
 import CaptionCard from './components/CaptionCard.vue'
+import VideoScene from './components/VideoScene.vue'
 import TitleScreen from './components/TitleScreen.vue'
 import ClueToast from './components/ClueToast.vue'
 import Inventory from './components/Inventory.vue'
@@ -59,6 +60,7 @@ const isScreenOnly = computed(
       :bg="game.bg" :char="game.screenShown ? '' : game.char" :screen="game.screenShown ? game.screen : ''">
       <!-- 有整張畫面圖：台詞已畫在圖上，只需點擊推進 -->
       <TapToAdvance v-if="isScreenOnly" @advance="game.advance()" />
+      <VideoScene v-else-if="type === 'video'" :key="nodeKey" :node="game.node" @advance="game.advance()" />
       <CaptionCard
         v-else-if="type === 'caption'"
         :node="game.node"
@@ -80,9 +82,9 @@ const isScreenOnly = computed(
       <DebugNodeView v-else />
 
       <ClueToast />
-      <!-- 黑屏字幕段落不顯示道具欄按鈕，避免干擾畫面 -->
+      <!-- 黑屏字幕、動畫段落不顯示道具欄按鈕，避免干擾畫面 -->
       <!-- 節點可設 hideInventory: true 隱藏道具按鈕（例：Boss 戰畫面） -->
-      <Inventory v-if="type && type !== 'caption' && type !== 'end' && !game.node?.hideInventory" />
+      <Inventory v-if="type && !['caption', 'video', 'end'].includes(type) && !game.node?.hideInventory" />
       <SkipButton />
 
       <!-- 開發模式才顯示的節點資訊（正式網站不會出現） -->

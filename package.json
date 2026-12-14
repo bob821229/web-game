@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "assets": "node scripts/build-assets.mjs",
     "audio": "node scripts/build-audio.mjs",
-    "qrcode": "node scripts/build-qrcode.mjs"
+    "qrcode": "node scripts/build-qrcode.mjs",
+    "video": "node scripts/build-video.mjs"
   },
   "dependencies": {
     "pinia": "^4.1.0",

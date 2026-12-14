@@ -10,7 +10,7 @@ const modules = import.meta.glob('../data/story/*.json', { eager: true })
 export const AUTO_TYPES = new Set(['jump', 'clue', 'scene'])
 
 export const NODE_TYPES = new Set([
-  'dialogue', 'narration', 'caption', 'closeup', 'choice', 'minigame', 'clue', 'scene', 'jump', 'end',
+  'dialogue', 'narration', 'caption', 'video', 'closeup', 'choice', 'minigame', 'clue', 'scene', 'jump', 'end',
 ])
 
 // acts: { act1: { id, title, nodes: [...], index: Map(id -> 位置) } }

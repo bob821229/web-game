@@ -60,6 +60,14 @@ export function findMissingAssets(refs) {
 
 // 預先下載圖片（瀏覽器快取），讓換頁時整張畫面圖能立刻顯示；同一張只下載一次
 const prefetched = new Set()
+// 預先下載動畫影片（video 節點），進入時不用等待；只是優化，失敗不影響
+export function prefetchVideo(name) {
+  const url = assetUrl(`video/${name}.mp4`)
+  if (prefetched.has(url)) return
+  prefetched.add(url)
+  fetch(url).catch(() => prefetched.delete(url))
+}
+
 export function prefetchAsset(ref) {
   const { url, missing } = resolveAsset(ref)
   if (!url || missing || prefetched.has(url)) return

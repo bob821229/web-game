@@ -3,11 +3,13 @@ import { defineStore } from 'pinia'
 import {
   AUTO_TYPES, StoryError, defaultNext, getNode, resolveSpeaker, resolveTarget,
 } from '../engine/storyRunner.js'
-import { prefetchAsset, resolveAsset } from '../engine/assets.js'
+import { prefetchAsset, prefetchVideo, resolveAsset } from '../engine/assets.js'
 import { playSfx } from '../engine/audio.js'
 
 const START = 'act1'
 const MAX_AUTO_STEPS = 100 // 防止 jump 互相指向造成無窮迴圈
+// 「跳過」按鈕一次略過的段落類型：黑屏字幕卡與動畫影片
+const SEGMENT_TYPES = new Set(['caption', 'video'])
 const PREFETCH_AHEAD = 4   // 預先下載後面幾個節點的畫面圖（手機網路換頁不黑屏）
 
 export const useGameStore = defineStore('game', {
@@ -84,6 +86,7 @@ export const useGameStore = defineStore('game', {
           const target = getNode(actId, nodeId)
           if (target.screen) prefetchAsset(target.screen)
           if (target.bg) prefetchAsset(target.bg)
+          if (target.video) prefetchVideo(target.video)
         }
       } catch {
         // 預載失敗不處理
@@ -102,11 +105,11 @@ export const useGameStore = defineStore('game', {
       }
     },
 
-    // 跳過整段動畫／字幕：從目前節點往後找，直到第一個不是字幕卡的節點
+    // 跳過整段動畫／字幕：從目前節點往後找，直到第一個不是字幕卡／動畫影片的節點
     // 節點可用 skipTo 直接指定落點；途中經過的線索／道具仍會取得，不會因跳過而遺漏
     skipSegment() {
       const node = this.node
-      if (!node || node.type !== 'caption') return
+      if (!node || !SEGMENT_TYPES.has(node.type)) return
       try {
         if (node.skipTo) return this.goTo(node.skipTo)
         let actId = this.actId
@@ -117,7 +120,7 @@ export const useGameStore = defineStore('game', {
           if (cur.skipTo) return this.goTo(cur.skipTo)
           if (cur.type === 'clue') this.addClue(cur.clueId)
           else if (cur.type === 'scene') this.applySceneNode(cur)
-          else if (cur.type !== 'caption' && cur.type !== 'jump') {
+          else if (!SEGMENT_TYPES.has(cur.type) && cur.type !== 'jump') {
             return this.goTo(`${actId}:${nodeId}`)
           }
           const next = cur.type === 'jump' ? cur.next : defaultNext(actId, nodeId)
