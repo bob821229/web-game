@@ -23,6 +23,12 @@
 //          沒填時以「偵」字圓形標記代替
 //   spriteHeight：小人顯示高度（格），預設 1.8
 //   startTrail：跟隨者一開始站的位置（由近到遠），沒填時排在入口左側
+//   pickups：收集模式（例：吸塵器遊戲）。角色走過去碰到就收走，不用按按鈕
+//            [{ id, src, box: { x, y, w, h } }]：src 為圖片名稱，box 為在地圖上的位置與大小（格）
+//   pickupReach：碰到的判定距離（格），角色腳底離 box 邊緣多近就算碰到，預設 0.5
+//   meter：收集進度圖（例：吸塵桶）["0 個時的圖", "1 個", …]，顯示在畫面右下角
+//   pickupsNext：全部收集完後跳到的劇情節點
+//   沒有 objects 時不顯示「調查」按鈕
 // 網址加 ?debug 會顯示可走區域與物件位置，方便調整
 import { computed, reactive, ref, onMounted, onBeforeUnmount } from 'vue'
 import AssetImage from '../components/AssetImage.vue'
@@ -120,6 +126,35 @@ const inRange = computed(() => {
   return Math.hypot(pos.value.x - t.x, pos.value.y - t.y) <= radius.value
 })
 
+// ── 收集模式（pickups）：碰到就收走，全部收完後跳到 pickupsNext ──
+const pickups = computed(() => props.params.pickups ?? [])
+const collected = ref([])
+const remaining = computed(() => pickups.value.filter((p) => !collected.value.includes(p.id)))
+const meterSrc = computed(() => {
+  const m = props.params.meter ?? []
+  return m[Math.min(collected.value.length, m.length - 1)] ?? ''
+})
+const allCollected = computed(() => pickups.value.length > 0 && remaining.value.length === 0)
+let finishTimer = 0
+function checkPickups() {
+  if (allCollected.value) return
+  const reach = props.params.pickupReach ?? 0.5
+  const fx = pos.value.x
+  const fy = pos.value.y + 0.3 // 腳底
+  for (const p of remaining.value) {
+    const b = p.box
+    // 腳底到 box 的最短距離
+    const dx = Math.max(b.x - fx, 0, fx - (b.x + b.w))
+    const dy = Math.max(b.y - fy, 0, fy - (b.y + b.h))
+    if (Math.hypot(dx, dy) <= reach) collected.value.push(p.id)
+  }
+  // 收完：停一下讓玩家看到裝滿的進度圖，再進下一段劇情
+  if (allCollected.value) {
+    held.clear()
+    finishTimer = setTimeout(() => emit('finish', { next: props.params.pickupsNext }), 1200)
+  }
+}
+
 function walkable(x, y) {
   const r = Math.floor(y)
   const c = Math.floor(x)
@@ -167,7 +202,7 @@ function tick(t) {
   // 依實際經過時間移動（上限 0.3 秒，避免切回分頁時暴衝）
   const dt = Math.min((t - last) / 1000, 0.3)
   last = t
-  if (held.size) {
+  if (held.size && !allCollected.value) {
     let dx = 0
     let dy = 0
     for (const d of held) {
@@ -196,6 +231,7 @@ function tick(t) {
     if (dx) facing.value = dx > 0 ? 'right' : 'left'
     recordTrail()
     updateMemberFacing()
+    if (pickups.value.length) checkPickups()
   }
   raf = requestAnimationFrame(tick)
 }
@@ -255,6 +291,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('keyup', onKeyUp)
   window.removeEventListener('blur', onBlur)
   cancelAnimationFrame(raf)
+  clearTimeout(finishTimer)
 })
 
 // 版面：地圖依比例縮放置中
@@ -331,6 +368,16 @@ const at = (x, y, size = 1) => ({
         </template>
       </template>
 
+      <!-- 收集模式的物件（例：地上的油漬），收走時淡出 -->
+      <transition-group name="pickup">
+        <div v-for="p in remaining" :key="p.id" class="pickup" :style="boxStyle(p.box)">
+          <AssetImage :src="p.src" kind="item" />
+        </div>
+      </transition-group>
+      <template v-if="DEBUG">
+        <span v-for="p in pickups" :key="`dbg-${p.id}`" class="debug-pickup" :style="boxStyle(p.box)" />
+      </template>
+
       <!-- 目前可調查物件的光圈（靠近時才出現） -->
       <span v-if="target && inRange" class="target-glow" :style="at(target.x, target.y, 1.6)" />
 
@@ -376,8 +423,15 @@ const at = (x, y, size = 1) => ({
       <span class="hub" aria-hidden="true"></span>
     </div>
 
+    <!-- 收集進度圖（例：吸塵桶，收集越多裝越滿） -->
+    <div v-if="meterSrc" class="meter" :class="{ full: allCollected }">
+      <AssetImage :src="meterSrc" kind="item" />
+      <span class="meter-count">{{ collected.length }} / {{ pickups.length }}</span>
+    </div>
+
     <!-- 調查按鈕（放大鏡）：靠近目標才亮 -->
     <button
+      v-if="objects.length"
       class="act-btn"
       :class="{ ready: inRange }"
       :disabled="!inRange"
@@ -685,5 +739,59 @@ const at = (x, y, size = 1) => ({
 @keyframes ready {
   0%, 100% { box-shadow: 0 0 0 0 rgba(240, 215, 140, 0.0), 0 0 10px rgba(240, 215, 140, 0.25); }
   50% { box-shadow: 0 0 0 6px rgba(240, 215, 140, 0.12), 0 0 22px rgba(240, 215, 140, 0.45); }
+}
+
+/* 收集模式 */
+.pickup,
+.debug-pickup {
+  position: absolute;
+  pointer-events: none;
+}
+.pickup :deep(img) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pickup-leave-active {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.pickup-leave-to {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.debug-pickup {
+  outline: 2px dashed #ff0;
+}
+.meter {
+  position: absolute;
+  right: 40px;
+  bottom: 30px;
+  width: 190px;
+  height: 230px;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+}
+.meter :deep(img) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.meter.full {
+  animation: meter-pop 0.5s ease-out;
+}
+.meter-count {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  padding: 2px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 22px;
+  white-space: nowrap;
+}
+@keyframes meter-pop {
+  50% { transform: scale(1.12); }
 }
 </style>

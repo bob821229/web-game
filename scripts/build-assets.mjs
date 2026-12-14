@@ -69,6 +69,9 @@ const LAYER_DIRS = [
   { src: '遊戲主畫面', out: 'title', scale: 2560 / 3508, quality: { 遊戲主畫面: QUALITY } }, // 標題畫面（TitleScreen.vue）
   // 油的遊戲（劇本 h 72-1，OilStir.vue）：廚房、鍋子特寫三階段、勺子、手、顯影劑
   { src: '油的遊戲', out: 'oil', scale: 2400 / 3508, quality: { 1: QUALITY, 2: QUALITY, 3: QUALITY } },
+  // 吸塵器遊戲（劇本 f 58-1，ExploreMap 收集模式）：背景、油漬1～5、吸塵桶0～5、角色
+  // fullCanvas：不裁透明邊，保留整張畫布（地圖背景要與格子座標對齊）；flop：水平翻轉（角色原圖面向左，遊戲裡預設面向右）
+  { src: '吸塵器遊戲58-1', out: 'vacuum', scale: 2560 / 3508, quality: { 背景: QUALITY }, fullCanvas: ['背景'], flop: ['角色'] },
 ]
 const LAYERS_MANIFEST = path.join(ROOT, 'src', 'data', 'layers.generated.json')
 const LAYER_SKIP = ['對位用'] // 對位參考圖，不打包
@@ -299,7 +302,8 @@ async function buildLayers(manifest) {
       if (!input) continue
       manifest[key] = `img/${g.out}/${it.rel}.webp`
       const meta = await sharp(input).metadata()
-      const box = (await alphaBox(input, 8)) ?? { left: 0, top: 0, width: meta.width, height: meta.height }
+      const whole = { left: 0, top: 0, width: meta.width, height: meta.height }
+      const box = g.fullCanvas?.includes(it.rel) ? whole : (await alphaBox(input, 8)) ?? whole
       const pct = (v, t) => +((v / t) * 100).toFixed(3)
       layers[key] = {
         x: pct(box.left, meta.width), y: pct(box.top, meta.height),
@@ -312,6 +316,7 @@ async function buildLayers(manifest) {
       }
       const width = Math.max(1, Math.round(box.width * g.scale))
       await sharp(await sharp(input).extract(box).png().toBuffer())
+        .flop(!!g.flop?.includes(it.rel))
         .resize({ width, withoutEnlargement: true })
         .webp({ quality: g.quality?.[it.rel] ?? 88 })
         .toFile(out)
