@@ -20,15 +20,23 @@ const VIDEO_EXT = new Set(['.mp4', '.mov', '.m4v', '.webm'])
 
 // 連續圖 → 影片：dir 內的圖依檔名數字排序，每 group 張為一組（一則），每組以 fps 循環播放 holdSec 秒
 const SEQUENCES = [
-  { name: 'm-1', dir: 'm-1新聞', group: 5, fps: 8, holdSec: 2 }, // 第七幕新聞快訊：4 則新聞，台標閃爍
+  { name: 'm-1', dir: 'm-1新聞', group: 5, fps: 8, holdSec: 3.5 }, // 第七幕新聞快訊：4 則新聞各 3.5 秒，台標閃爍
+]
+
+// 多段動畫接成一支連續影片（中間不停頓），parts 為 docs/素材/動畫 的檔名（不含副檔名）
+const JOINS = [
+  { name: 'a-1_a-2', parts: ['a-1', 'a-2'] }, // 第一幕開場：煙囪 → 蒸氣，一路播完
 ]
 
 const forceAll = process.argv.includes('--all')
 const kb = (n) => `${Math.round(n / 1024)}KB`
 
-async function encode(args, out) {
+const SCALE = `scale='min(${MAX_WIDTH},iw)':-2`
+
+// complex：args 已用 -filter_complex 自帶縮放時傳 true，不再加 -vf（兩者不能並用）
+async function encode(args, out, complex = false) {
   const r = spawnSync(ffmpeg, ['-hide_banner', '-y', ...args, '-an',
-    '-vf', `scale='min(${MAX_WIDTH},iw)':-2`,
+    ...(complex ? [] : ['-vf', SCALE]),
     '-c:v', 'libx264', '-preset', 'slow', '-crf', String(CRF), '-pix_fmt', 'yuv420p',
     '-profile:v', 'high', '-movflags', '+faststart', out], { encoding: 'utf8' })
   return { ok: r.status === 0, log: r.stderr ?? '' }
@@ -67,6 +75,27 @@ async function buildSequence(seq) {
   return 'made'
 }
 
+async function buildJoin(join, files) {
+  const srcs = join.parts.map((p) => files.find((f) => path.basename(f, path.extname(f)).trim() === p))
+  if (srcs.some((f) => !f)) return 'skip'
+  const paths = srcs.map((f) => path.join(SRC_DIR, f))
+  const out = path.join(OUT_DIR, `${join.name}.mp4`)
+  if (!forceAll && existsSync(out)) {
+    const outTime = (await stat(out)).mtimeMs
+    const times = await Promise.all(paths.map(async (p) => (await stat(p)).mtimeMs))
+    if (times.every((t) => t <= outTime)) return 'skip'
+  }
+  const inputs = paths.flatMap((p) => ['-i', p])
+  const streams = paths.map((_, i) => `[${i}:v]`).join('')
+  const r = await encode([...inputs, '-filter_complex', `${streams}concat=n=${paths.length}:v=1:a=0,${SCALE}`], out, true)
+  if (!r.ok) {
+    console.error(`✗ ${join.name} 串接失敗：\n${r.log.split('\n').slice(-5).join('\n')}`)
+    return 'fail'
+  }
+  console.log(`✓ ${join.parts.join(' + ')} → ${join.name}.mp4  ${kb((await stat(out)).size)}`)
+  return 'made'
+}
+
 async function main() {
   await mkdir(OUT_DIR, { recursive: true })
   let made = 0
@@ -95,6 +124,12 @@ async function main() {
     const [s, o] = await Promise.all([stat(src), stat(out)])
     console.log(`✓ 動畫/${file}  ${kb(s.size)} → ${kb(o.size)}`)
     made++
+  }
+  const files = await readdir(SRC_DIR)
+  for (const join of JOINS) {
+    const r = await buildJoin(join, files)
+    if (r === 'made') made++
+    else if (r === 'skip') skipped++
   }
   console.log(`\n完成：新產生 ${made} 個、略過（未變更）${skipped} 個 → public/assets/video/`)
 }
