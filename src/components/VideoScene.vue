@@ -3,8 +3,11 @@
 // 影片：npm run video 產生的 public/assets/video/<名稱>.mp4（無聲，音效由節點的 sfx 另外播放）
 // 操作：播放中點擊 → 直接跳到最後一格；播完後點擊（或空白鍵／Enter）→ 下一個節點
 // 影片載入失敗時直接顯示「▼」，點擊可繼續，不會卡住劇情
+// cues：播到指定秒數時播放音效，例：[{ "at": 1.45, "sfx": { "name": "齒輪機器運轉聲", "maxSec": 4 } }]
+//       sfx 寫法與節點的 sfx 相同；點擊跳到最後一格時，還沒播到的音效就不播
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { assetUrl } from '../engine/assets.js'
+import { playSfx } from '../engine/audio.js'
 
 const props = defineProps({ node: { type: Object, required: true } })
 const emit = defineEmits(['advance'])
@@ -13,8 +16,23 @@ const el = ref(null)
 const ended = ref(false)
 const src = assetUrl(`video/${props.node.video}.mp4`)
 
+// 依影片目前時間播放 cues 裡的音效（用 requestAnimationFrame 追時間，比 timeupdate 準）
+const cues = [...(props.node.cues ?? [])].sort((a, b) => a.at - b.at)
+let cueIndex = 0
+let raf = 0
+function watchCues() {
+  const v = el.value
+  while (v && cueIndex < cues.length && v.currentTime >= cues[cueIndex].at) {
+    const { sfx } = cues[cueIndex++]
+    const { name, maxSec } = typeof sfx === 'string' ? { name: sfx } : sfx
+    playSfx(name, { maxSec })
+  }
+  if (cueIndex < cues.length && !ended.value) raf = requestAnimationFrame(watchCues)
+}
+
 function finish() {
   ended.value = true
+  cancelAnimationFrame(raf)
 }
 
 // 跳到最後一格：duration 取得前先等 metadata
@@ -40,9 +58,12 @@ function onKey(e) {
 onMounted(() => {
   window.addEventListener('keydown', onKey)
   // 部分瀏覽器（省電模式等）擋自動播放：play() 失敗就當作已播完，玩家點擊即可繼續
-  el.value?.play()?.catch(() => finish())
+  el.value?.play()?.then(() => { if (cues.length) raf = requestAnimationFrame(watchCues) }).catch(() => finish())
 })
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey)
+  cancelAnimationFrame(raf)
+})
 </script>
 
 <template>
