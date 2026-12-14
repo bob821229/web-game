@@ -54,6 +54,7 @@
     { "id": "a7_109", "type": "dialogue", "speaker": "alex", "screen": "109", "bgm": "",
       "text": "看來……\n我們還有工作。" },
 
-    { "id": "a7_end", "type": "end" }
+    { "id": "a7_end", "type": "end", "sfx": { "name": "齒輪機器運轉聲", "maxSec": 4 },
+      "note": "劇本 o【END】110：畫面黑，齒輪聲響起" }
   ]
 }
