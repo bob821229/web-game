@@ -1,6 +1,6 @@
 {
   "act": "act7",
-  "title": "第七幕 大結局：新聞輪播 → 偵探社晚上（畫面圖 102-1～109）→ X 的信 → END（劇本：docs/劇情對話詳細.pdf）",
+  "title": "第七幕 大結局：新聞輪播 → 偵探社晚上（畫面圖 102-1～109，107-2、107-3、107-1）→ X 的信（108-1 信封正面／背面）→ END（劇本：docs/劇情對話詳細.pdf）",
   "nodes": [
     { "id": "a7_title", "type": "caption", "heading": "第七幕",
       "lines": ["大結局"] },
@@ -29,20 +29,27 @@
     { "id": "a7_107", "type": "dialogue", "speaker": "noctua", "screen": "107",
       "text": "……喔。\n（布利爾忍不住笑。）" },
 
-    { "id": "a7_letter", "type": "caption",
-      "lines": ["突然。", "門縫底下滑進一封信。", "三人同時看過去。"] },
+    { "id": "a7_suddenly", "type": "caption",
+      "lines": ["突然。"] },
 
-    { "id": "a7_letter_2", "type": "caption",
-      "lines": ["艾力克斯撿起來。", "信封上沒有寄件人。", "只有一個字："] },
+    { "id": "a7_107-2", "type": "dialogue", "speaker": "noctua", "screen": "107-2",
+      "text": "門縫底下怎麼有一封信。\n（三人同時看過去。）" },
 
-    { "id": "a7_x", "type": "caption", "style": "big",
-      "lines": ["X"] },
+    { "id": "a7_107-3", "type": "dialogue", "speaker": "alex", "screen": "107-3",
+      "text": "（艾力克斯撿起來。）\n（信封上沒有寄件人。）" },
 
-    { "id": "a7_108-1", "type": "narration", "screen": "108-1",
+    { "id": "a7_108-1", "type": "closeup", "screen": "107-3", "image": "108-1正", "size": "large",
+      "note": "劇本 108-1：信封正面",
+      "lines": ["只有一個字：X"] },
+
+    { "id": "a7_107-1", "type": "narration", "screen": "107-1",
       "text": "（艾力克斯皺眉。）" },
 
     { "id": "a7_108", "type": "dialogue", "speaker": "noctua", "screen": "108", "sfx": "信封開啟聲",
       "text": "新的案件？\n（艾力克斯打開信。）" },
+
+    { "id": "a7_108-1b", "type": "closeup", "screen": "108", "image": "108-1反", "size": "large",
+      "note": "艾力克斯打開信：信封背面（X 的信）" },
 
     { "id": "a7_109", "type": "dialogue", "speaker": "alex", "screen": "109", "bgm": "",
       "text": "看來……\n我們還有工作。" },

@@ -2,6 +2,7 @@
 // 道具特寫卡：畫面變暗，中央顯示道具圖（選填）與內容文字，點擊或空白鍵繼續
 // 節點寫法：{ "type": "closeup", "title": "文件", "image": "素材名稱（選填）", "lines": ["…", "…"] }
 // 沒有圖時以紙張樣式排版文字
+// "size": "large"：大圖（例：結尾的信封，背面手寫字要看得清楚）
 import { onMounted, onBeforeUnmount } from 'vue'
 import AssetImage from './AssetImage.vue'
 import { resolveAsset } from '../engine/assets.js'
@@ -24,7 +25,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <div class="closeup" @click="emit('advance')">
-    <div class="card" :class="hasImage() ? 'photo' : 'paper'">
+    <div class="card" :class="[hasImage() ? 'photo' : 'paper', { large: node.size === 'large' }]">
       <div v-if="hasImage()" class="image"><AssetImage :src="node.image" kind="item" /></div>
       <h3 v-if="node.title">{{ node.title }}</h3>
       <p v-for="(line, i) in node.lines ?? []" :key="i">{{ line }}</p>
@@ -84,6 +85,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), inset 0 0 60px rgba(120, 90, 40, 0.25);
   transform: rotate(-1.5deg);
   text-align: left;
+}
+/* 大圖：圖片放大，卡片外框貼近圖片 */
+.card.large {
+  max-width: none;
+  padding: 24px 32px;
+}
+.card.large .image {
+  height: 600px;
+}
+.card.large p:last-child {
+  margin-bottom: 0;
 }
 .image {
   height: 360px;
