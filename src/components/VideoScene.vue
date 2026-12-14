@@ -5,6 +5,7 @@
 // 影片載入失敗時直接顯示「▼」，點擊可繼續，不會卡住劇情
 // cues：播到指定秒數時播放音效，例：[{ "at": 1.45, "sfx": { "name": "齒輪機器運轉聲", "maxSec": 4 } }]
 //       sfx 寫法與節點的 sfx 相同；點擊跳到最後一格時，還沒播到的音效就不播
+// autoNext：true 時自然播完就自動進下一個節點，不用點擊（例：新聞快訊）；播放中點擊一樣跳到最後一格
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { assetUrl } from '../engine/assets.js'
 import { playSfx } from '../engine/audio.js'
@@ -33,6 +34,11 @@ function watchCues() {
 function finish() {
   ended.value = true
   cancelAnimationFrame(raf)
+}
+// 自然播完（不是點擊跳過）時，autoNext 節點自動往下
+function onEnded() {
+  finish()
+  if (props.node.autoNext) emit('advance')
 }
 
 // 跳到最後一格：duration 取得前先等 metadata
@@ -76,7 +82,7 @@ onBeforeUnmount(() => {
       webkit-playsinline
       preload="auto"
       disablepictureinpicture
-      @ended="finish"
+      @ended="onEnded"
       @error="finish"
     />
     <span v-if="ended" class="next-mark" aria-hidden="true">▼</span>

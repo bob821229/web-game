@@ -5,8 +5,8 @@
     { "id": "a7_title", "type": "caption", "heading": "第七幕",
       "lines": ["大結局"] },
 
-    { "id": "a7_news", "type": "caption", "style": "news", "heading": "奧利亞日報｜號外",
-      "lines": ["金髓油全面下架", "黑心商會遭到查封", "大量患者接受治療", "梅烏斯遭到逮捕"] },
+    { "id": "a7_news", "type": "video", "video": "m-1", "autoNext": true,
+      "note": "劇本 m-1 新聞快訊：docs/素材/m-1新聞 20 張圖由 npm run video 組成影片，4 則新聞（金髓油全面下架／黑心商會遭到查封／大量患者接受治療／梅烏斯遭到逮捕）各約 2 秒，播完自動往下" },
 
     { "id": "a7_city", "type": "caption",
       "lines": ["城市重新恢復。", "街上的煙囪依舊運轉。", "但這一次，食品攤販換上了新的油。"] },

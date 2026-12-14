@@ -1,9 +1,10 @@
 // 動畫影片轉檔：把 docs/素材/動畫 裡的原始影片（Procreate 匯出的 mp4，約 3500px 寬）
 // 縮小、重新壓縮成手機可順暢播放的 H.264 mp4（不含聲音，音效由劇情節點另外播放），
 // 輸出到 public/assets/video/<檔名>.mp4，劇情 JSON 的 video 節點直接用檔名（例："a-1"）引用。
+// 另外也把「連續圖」資料夾組成影片（SEQUENCES，例：m-1 新聞 20 張圖 → 4 則新聞各循環 2 秒）
 // 用法：npm run video          （只處理有更新的檔案）
 //       npm run video -- --all （全部重新產生）
-import { readdir, mkdir, stat } from 'node:fs/promises'
+import { readdir, mkdir, stat, writeFile, rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
@@ -17,14 +18,65 @@ const MAX_WIDTH = 1600 // 遊戲畫面寬 1280，留一點給高解析度螢幕
 const CRF = 26 // 畫質（數字越小越清楚、檔案越大）
 const VIDEO_EXT = new Set(['.mp4', '.mov', '.m4v', '.webm'])
 
+// 連續圖 → 影片：dir 內的圖依檔名數字排序，每 group 張為一組（一則），每組以 fps 循環播放 holdSec 秒
+const SEQUENCES = [
+  { name: 'm-1', dir: 'm-1新聞', group: 5, fps: 8, holdSec: 2 }, // 第七幕新聞快訊：4 則新聞，台標閃爍
+]
+
 const forceAll = process.argv.includes('--all')
 const kb = (n) => `${Math.round(n / 1024)}KB`
 
+async function encode(args, out) {
+  const r = spawnSync(ffmpeg, ['-hide_banner', '-y', ...args, '-an',
+    '-vf', `scale='min(${MAX_WIDTH},iw)':-2`,
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', String(CRF), '-pix_fmt', 'yuv420p',
+    '-profile:v', 'high', '-movflags', '+faststart', out], { encoding: 'utf8' })
+  return { ok: r.status === 0, log: r.stderr ?? '' }
+}
+
+// 連續圖：寫一份 ffmpeg concat 清單（每格停 1/fps 秒），組成影片
+async function buildSequence(seq) {
+  const dir = path.join(ROOT, 'docs', '素材', seq.dir)
+  if (!existsSync(dir)) return 'skip'
+  const files = (await readdir(dir)).filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
+    .sort((a, b) => parseInt(a) - parseInt(b))
+  const out = path.join(OUT_DIR, `${seq.name}.mp4`)
+  if (!forceAll && existsSync(out)) {
+    const outTime = (await stat(out)).mtimeMs
+    const times = await Promise.all(files.map(async (f) => (await stat(path.join(dir, f))).mtimeMs))
+    if (times.every((t) => t <= outTime)) return 'skip'
+  }
+  const per = Math.round(seq.fps * seq.holdSec) // 每則新聞播幾格
+  const lines = []
+  for (let g = 0; g < files.length; g += seq.group) {
+    const frames = files.slice(g, g + seq.group)
+    for (let i = 0; i < per; i++) {
+      lines.push(`file '${path.join(dir, frames[i % frames.length]).replace(/\\/g, '/')}'`, `duration ${1 / seq.fps}`)
+    }
+  }
+  lines.push(lines.at(-2)) // concat 清單最後一格要再寫一次，最後的 duration 才會生效
+  const list = path.join(OUT_DIR, `${seq.name}.txt`)
+  await writeFile(list, lines.join('\n'), 'utf8')
+  const r = await encode(['-f', 'concat', '-safe', '0', '-i', list, '-r', String(seq.fps)], out)
+  await rm(list)
+  if (!r.ok) {
+    console.error(`✗ ${seq.dir} 轉檔失敗：\n${r.log.split('\n').slice(-5).join('\n')}`)
+    return 'fail'
+  }
+  console.log(`✓ ${seq.dir}（${files.length} 張）→ ${seq.name}.mp4  ${kb((await stat(out)).size)}`)
+  return 'made'
+}
+
 async function main() {
-  if (!existsSync(SRC_DIR)) return console.log('找不到 docs/素材/動畫，略過')
   await mkdir(OUT_DIR, { recursive: true })
   let made = 0
   let skipped = 0
+  for (const seq of SEQUENCES) {
+    const r = await buildSequence(seq)
+    if (r === 'made') made++
+    else if (r === 'skip') skipped++
+  }
+  if (!existsSync(SRC_DIR)) return console.log('找不到 docs/素材/動畫，略過')
   for (const file of await readdir(SRC_DIR)) {
     if (!VIDEO_EXT.has(path.extname(file).toLowerCase())) continue
     const name = path.basename(file, path.extname(file)).trim()
@@ -35,12 +87,9 @@ async function main() {
       continue
     }
     // 寬度超過 MAX_WIDTH 才縮小（高度取偶數）；yuv420p + faststart：iPhone Safari 可邊下載邊播
-    const r = spawnSync(ffmpeg, ['-hide_banner', '-y', '-i', src, '-an',
-      '-vf', `scale='min(${MAX_WIDTH},iw)':-2`,
-      '-c:v', 'libx264', '-preset', 'slow', '-crf', String(CRF), '-pix_fmt', 'yuv420p',
-      '-profile:v', 'high', '-movflags', '+faststart', out], { encoding: 'utf8' })
-    if (r.status !== 0) {
-      console.error(`✗ ${file} 轉檔失敗：\n${(r.stderr ?? '').split('\n').slice(-5).join('\n')}`)
+    const r = await encode(['-i', src], out)
+    if (!r.ok) {
+      console.error(`✗ ${file} 轉檔失敗：\n${r.log.split('\n').slice(-5).join('\n')}`)
       continue
     }
     const [s, o] = await Promise.all([stat(src), stat(out)])
