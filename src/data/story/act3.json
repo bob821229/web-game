@@ -23,8 +23,11 @@
 
     { "id": "a3_52", "type": "dialogue", "speaker": "alex", "screen": "52", "text": "只是讓它看起來乾淨。" },
 
-    { "id": "a3_adrian", "type": "caption", "sfx": "醫生腳步聲",
-      "lines": ["遠處傳來腳步聲。", "咚。", "咚。", "白袍男人從陰影走出。"] },
+    { "id": "a3_e-1", "type": "video", "video": "e-1",
+      "note": "動畫 e-1 艾德里安第一次登場：腳步特寫（0～1.3 秒）→ 側臉入鏡，取代原本「遠處傳來腳步聲。咚。咚。白袍男人從陰影走出。」字幕；腳步聲配合影片長度（約 2.6 秒）淡出",
+      "cues": [
+        { "at": 0, "sfx": { "name": "醫生腳步聲", "maxSec": 2.5 } }
+      ] },
 
     { "id": "a3_53", "type": "dialogue", "speaker": "adrian", "screen": "53", "text": "說得很準確。" },
 
