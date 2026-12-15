@@ -2,14 +2,14 @@
   "act": "act4",
   "title": "第四幕 調查病因（劇本：docs/劇情對話詳細.pdf）",
   "nodes": [
-    { "id": "a4_title", "type": "caption", "heading": "第四幕",
+    { "id": "a4_title", "type": "caption", "heading": "第四幕", "bgm": "工廠",
       "lines": ["調查病因"] },
 
     { "id": "a4_lab", "type": "caption", "heading": "地下實驗室",
       "lines": ["布利爾正在檢查患者留下的油脂。", "蒸餾裝置運轉。", "玻璃管中流出黑色液體。"] },
 
-    { "id": "a4_vacuum", "type": "minigame", "game": "ExploreMap",
-      "note": "劇本 f 58-1 吸塵器遊戲：操作布利爾走到油漬上自動吸走，吸完 5 灘吸塵桶裝滿後進下一段；油漬位置依 docs/素材/吸塵器遊戲58-1/對位用.png（格子 41×29，每格約 85.5px）",
+    { "id": "a4_vacuum", "type": "minigame", "game": "ExploreMap", "bgm": "吸油遊戲",
+      "note": "劇本 f 58-1 吸塵器遊戲（背景音樂：吸油遊戲，結束後 a4_59 換回工廠）：操作布利爾走到油漬上自動吸走，吸完 5 灘吸塵桶裝滿後進下一段；油漬位置依 docs/素材/吸塵器遊戲58-1/對位用.png（格子 41×29，每格約 85.5px）",
       "params": {
         "sceneId": "lab",
         "map": "vacuum/背景",
@@ -60,7 +60,7 @@
         ]
       } },
 
-    { "id": "a4_59", "type": "dialogue", "speaker": "bryer", "screen": "59", "text": "開始運行了。" },
+    { "id": "a4_59", "type": "dialogue", "bgm": "工廠", "speaker": "bryer", "screen": "59", "text": "開始運行了。" },
 
     { "id": "a4_02", "type": "caption", "sfx": { "name": "蒸氣", "maxSec": 4 },
       "lines": ["蒸氣上升。", "液體滴落。"] },

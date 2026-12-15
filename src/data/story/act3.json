@@ -9,11 +9,12 @@
       "lines": ["三人跟著帳本上的座標，", "走下書櫃前的地下入口。"] },
 
     { "id": "a3_d-1", "type": "video", "video": "d-1",
-      "note": "動畫 d-1：鐵門打開 → 生產線①回收廢油 ②強鹼洗色 ③高溫加熱 ④裝桶 ⑤檢驗官蓋章「合格」；音效時間點對照影片換場",
+      "note": "動畫 d-1：鐵門打開 → 生產線①回收廢油 ②強鹼洗色 ③高溫加熱 ④裝桶 ⑤檢驗官蓋章「合格」；音效時間點對照影片換場（12.9 秒印章碰到油桶：合格章音效）",
       "cues": [
         { "at": 0, "sfx": "鐵門開啟" },
         { "at": 1.45, "sfx": { "name": "齒輪機器運轉聲", "maxSec": 4 } },
-        { "at": 7.27, "sfx": { "name": "蒸氣", "maxSec": 4 } }
+        { "at": 7.27, "sfx": { "name": "蒸氣", "maxSec": 4 } },
+        { "at": 12.9, "sfx": "工廠動畫內蓋合格章" }
       ] },
 
     { "id": "a3_50", "type": "dialogue", "speaker": "noctua", "screen": "50", "text": "……他們把廢油洗乾淨，就拿來賣？" },
@@ -37,7 +38,7 @@
 
     { "id": "a3_58", "type": "dialogue", "speaker": "adrian", "screen": "58", "text": "吃下去之後，會發生什麼。" },
 
-    { "id": "a3_black", "type": "caption", "bgm": "",
+    { "id": "a3_black", "type": "caption",
       "lines": ["畫面切黑。"] },
 
     { "id": "a3_next", "type": "jump", "next": "act4" }
