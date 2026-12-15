@@ -19,8 +19,11 @@ const GROUPS = [
 ]
 // 個別檔案的轉檔設定（覆蓋上面的位元率）：檔案長的音樂壓小一點，手機網路才不會等太久
 // ac：聲道數（1＝單聲道，同樣位元率下音質較好、手機喇叭聽不出差別）
+// af：修掉頭尾空白後再套用的 ffmpeg 音訊濾鏡（裁切、放大音量等）
 const OVERRIDES = {
   主畫面: { bitrate: '48k', ac: 1 }, // 約 1 分 53 秒，128k 立體聲要 1.7MB → 約 0.65MB
+  // 原檔 15 秒、錄得很小聲（最大 -26.5dB），裡面有好幾下碰杯：只取第一下（前 1.2 秒）、放大 20dB、結尾淡出
+  酒杯碰撞聲: { af: 'atrim=0:1.2,volume=20dB,afade=t=out:st=0.8:d=0.4' },
 }
 // 不轉檔的來源檔（檔名不含副檔名）：與其他檔案內容重複的備份
 const SKIP = new Set(['遊戲開始按鍵聲.']) // 與「遊戲開始按鍵.mp3」相同
@@ -70,7 +73,7 @@ async function main() {
       }
       // -vn 丟掉影像；44.1kHz 立體聲 mp3（OVERRIDES 可個別調整）
       const opt = OVERRIDES[name] ?? {}
-      const r = run(['-y', '-i', src, '-vn', '-af', TRIM, '-ar', '44100', '-ac', String(opt.ac ?? 2),
+      const r = run(['-y', '-i', src, '-vn', '-af', opt.af ? `${TRIM},${opt.af}` : TRIM, '-ar', '44100', '-ac', String(opt.ac ?? 2),
         '-c:a', 'libmp3lame', '-b:a', opt.bitrate ?? g.bitrate, out])
       if (!r.ok) {
         console.error(`✗ ${g.src}/${file} 轉檔失敗：\n${r.log.split('\n').slice(-5).join('\n')}`)

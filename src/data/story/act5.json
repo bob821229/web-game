@@ -12,7 +12,7 @@
 
     { "id": "a5_66", "type": "dialogue", "speaker": "meus", "screen": "66", "text": "各位。\n（全場安靜。）" },
 
-    { "id": "a5_67", "type": "narration", "screen": "67", "text": "（他舉起酒杯。）" },
+    { "id": "a5_67", "type": "narration", "screen": "67", "sfx": "酒杯碰撞聲", "text": "（他舉起酒杯。）" },
 
     { "id": "a5_68", "type": "dialogue", "speaker": "meus", "screen": "68", "sfx": "掌聲", "text": "金髓油是奧利亞最大的驕傲。\n（全場鼓掌。）" },
 
