@@ -29,10 +29,10 @@
     { "id": "a1_010", "type": "caption",
       "lines": ["醫院門口排滿患者。", "醫生奔跑。", "被送進急救室的人。", "堆滿桌面的病例。"] },
 
-    { "id": "a1_b-2", "type": "caption", "screen": "b-2",
+    { "id": "a1_b-2", "type": "caption", "screen": "b-2", "bgm": "新聞播報",
       "lines": ["OEOTV 快訊：奧利亞市場食物中毒", "據說患者手部會出現「黑色裂紋」！裂紋像油一樣慢慢延伸！"]},
 
-    { "id": "a1_012", "type": "caption", "screen": "0",
+    { "id": "a1_012", "type": "caption", "screen": "0", "bgm": "",
       "lines": ["三天後。"] },
 
     { "id": "a1_013", "type": "caption", "heading": "Scene 02｜偵探社", "screen": "0-1",

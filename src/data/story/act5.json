@@ -34,7 +34,7 @@
     { "id": "a5_reveal", "type": "caption",
       "lines": ["原本金黃色的料理。", "突然——", "黑紫色開始蔓延。", "油液浮現彩虹油膜。", "整張餐桌全部變成黑紫色。"] },
 
-    { "id": "a5_73", "type": "dialogue", "speaker": "crowd", "screen": "73", "text": "什麼？！\n這是什麼！\n我的食物！", "bgm": "" },
+    { "id": "a5_73", "type": "dialogue", "speaker": "crowd", "screen": "73", "text": "什麼？！\n這是什麼！\n我的食物！" },
 
     { "id": "a5_74", "type": "narration", "screen": "74", "text": "（梅烏斯看著料理。表情第一次變了。）" },
 

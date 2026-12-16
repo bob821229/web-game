@@ -109,3 +109,26 @@ export function resolveSpeaker(speaker) {
   if (byName) return { name: byName.name, sprite: byName.sprite }
   return { name: speaker, sprite: null }
 }
+
+// 從指定節點往前找最近一次的背景音樂設定（同一幕往前找，找不到再往前一幕找）
+// 用途：網址 ?start=幕:節點 直接跳到中間測試時，音樂和正常玩到這裡一樣
+export function inheritedBgm(actId, nodeId) {
+  const order = Object.keys(acts)
+    .filter((id) => /^act\d+$/.test(id))
+    .sort((a, b) => Number(a.slice(3)) - Number(b.slice(3)))
+  let ai = order.indexOf(actId)
+  if (ai < 0) return null
+  let i = acts[actId].index.get(nodeId) ?? 0
+  for (; ai >= 0; ai--) {
+    const nodes = acts[order[ai]].nodes
+    for (i = Math.min(i, nodes.length) - 1; i >= 0; i--) {
+      const node = nodes[i]
+      // 動畫節點的 cues 也可能切換音樂，以最後一個為準
+      const cue = [...(node.cues ?? [])].reverse().find((c) => 'bgm' in c)
+      if (cue) return cue.bgm ?? ''
+      if ('bgm' in node) return node.bgm ?? ''
+    }
+    i = Infinity
+  }
+  return null
+}

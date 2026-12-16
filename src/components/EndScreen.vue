@@ -10,12 +10,18 @@ import AssetImage from './AssetImage.vue'
 import layers from '../data/layers.generated.json'
 import { resolveAsset } from '../engine/assets.js'
 import { useGameStore } from '../stores/game.js'
+import { playSfx } from '../engine/audio.js'
 
 defineProps({ node: { type: Object, required: true } })
 
 const BUTTON_DELAY = 2500 // 「END」出現後多久顯示按鈕（毫秒），避免連點直接跳回標題
 
 const game = useGameStore()
+// 回到標題：與標題畫面 Start 相同的按鍵音
+function onBack() {
+  playSfx('遊戲開始按鍵')
+  game.backToTitle()
+}
 const showButton = ref(false)
 let timer = null
 
@@ -40,7 +46,7 @@ onBeforeUnmount(() => clearTimeout(timer))
       <AssetImage class="art" src="end/背景" kind="bg" />
       <transition name="fade">
         <div v-if="showButton" class="art-layer">
-          <button class="art-back" :style="layerStyle('end/按鍵')" aria-label="回到標題" @click.stop="game.backToTitle()">
+          <button class="art-back" :style="layerStyle('end/按鍵')" aria-label="回到標題" @click.stop="onBack">
             <AssetImage class="fill" src="end/按鍵" kind="bg" />
           </button>
           <!-- 文字另外疊上，不吃點擊（點到文字也算按到按鍵） -->
@@ -57,7 +63,7 @@ onBeforeUnmount(() => clearTimeout(timer))
         <h1 class="end">END</h1>
         <p class="sub">{{ node.text || '第一章　〈金色之下〉　完' }}</p>
         <transition name="fade">
-          <button v-if="showButton" class="back" @click.stop="game.backToTitle()">回到標題</button>
+          <button v-if="showButton" class="back" @click.stop="onBack">回到標題</button>
         </transition>
       </div>
     </template>

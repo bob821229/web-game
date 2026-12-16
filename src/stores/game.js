@@ -1,7 +1,7 @@
 // 遊戲狀態：目前幕／節點、背景、立繪、線索、旗標
 import { defineStore } from 'pinia'
 import {
-  AUTO_TYPES, StoryError, defaultNext, getNode, resolveSpeaker, resolveTarget,
+  AUTO_TYPES, StoryError, defaultNext, getNode, inheritedBgm, resolveSpeaker, resolveTarget,
 } from '../engine/storyRunner.js'
 import { prefetchAsset, prefetchVideo, resolveAsset } from '../engine/assets.js'
 import { playSfx } from '../engine/audio.js'
@@ -43,6 +43,13 @@ export const useGameStore = defineStore('game', {
     start(target = START) {
       this.$reset()
       this.started = true
+      // 從中間節點開始（?start=幕:節點）時，先接上前面延續下來的背景音樂
+      if (target !== START) {
+        try {
+          const { actId, nodeId } = resolveTarget(target, START)
+          this.bgm = inheritedBgm(actId, nodeId) ?? ''
+        } catch { /* 目標錯誤交給 goTo 顯示 */ }
+      }
       this.goTo(target)
     },
 
