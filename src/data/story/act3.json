@@ -41,9 +41,6 @@
 
     { "id": "a3_58", "type": "dialogue", "speaker": "adrian", "screen": "58", "text": "吃下去之後，會發生什麼。" },
 
-    { "id": "a3_black", "type": "caption",
-      "lines": ["畫面切黑。"] },
-
     { "id": "a3_next", "type": "jump", "next": "act4" }
   ]
 }
