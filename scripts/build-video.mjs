@@ -28,6 +28,7 @@ const SEQUENCES = [
 // 多段動畫接成一支連續影片（中間不停頓），parts 為 docs/素材/動畫 的檔名（不含副檔名）
 const JOINS = [
   { name: 'a-1_a-2', parts: ['a-1', 'a-2'] }, // 第一幕開場：煙囪 → 蒸氣，一路播完
+  { name: 'b-1', parts: ['b-1(1)', 'b-1(2)'] }, // 第一幕路人發病：咬炸雞 → 雜訊 → 吐黑油 → 手臂裂紋
 ]
 
 const forceAll = process.argv.includes('--all')

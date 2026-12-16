@@ -117,6 +117,7 @@ export const useGameStore = defineStore('game', {
         for (let step = 0; step < MAX_AUTO_STEPS; step++) {
           const cur = getNode(actId, nodeId)
           this.applyAudio(cur) // 跳過的字幕若有切換音樂，仍要套用
+          for (const cue of cur.cues ?? []) this.applyAudio(cue) // 影片 cues 裡的音樂切換也一樣
           if (cur.skipTo) return this.goTo(cur.skipTo)
           if (cur.type === 'clue') this.addClue(cur.clueId)
           else if (cur.type === 'scene') this.applySceneNode(cur)

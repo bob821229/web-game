@@ -9,6 +9,7 @@ let tappedOnce = false // 跨元件實例保留（回到標題時元件會重建
 // 素材缺少時改用深色漸層＋齒輪裝飾與文字標題
 import { computed, ref } from 'vue'
 import AssetImage from './AssetImage.vue'
+import CharacterProfiles from './CharacterProfiles.vue'
 import layers from '../data/layers.generated.json'
 import { resolveAsset } from '../engine/assets.js'
 import { unlockAudio } from '../engine/audio.js'
@@ -24,6 +25,10 @@ function onTapToBegin() {
   tappedOnce = true
   ready.value = true
 }
+// 角色簡介：左上角「?」按鈕（靜音按鈕右邊）開啟
+const showProfiles = ref(false)
+const hasProfileIcon = computed(() => !resolveAsset('profile/按鈕').missing)
+
 const hasArt = computed(() => !resolveAsset('title/遊戲主畫面').missing && !!layers['title/按鍵'])
 
 // 依原畫布上的位置（%）擺放
@@ -57,6 +62,13 @@ function layerStyle(key) {
         <button v-if="ready" class="start" @click="emit('start')">開始遊戲</button>
       </div>
     </template>
+
+    <!-- 角色簡介按鈕：與 Start 同時出現 -->
+    <button v-if="ready" class="profile-btn" :class="{ text: !hasProfileIcon }" aria-label="角色簡介" @click.stop="showProfiles = true">
+      <AssetImage v-if="hasProfileIcon" class="fill" src="profile/按鈕" kind="item" />
+      <template v-else>?</template>
+    </button>
+    <CharacterProfiles v-if="showProfiles" @close="showProfiles = false" />
 
     <!-- 點擊畫面開始：蓋住整個畫面，點一下後淡出 -->
     <transition name="tap-fade">
@@ -118,6 +130,45 @@ function layerStyle(key) {
   position: absolute;
   pointer-events: none;
   animation: breathe-text 2.4s ease-in-out infinite; /* 與按鍵同步 */
+}
+
+/* ── 角色簡介按鈕：靜音按鈕（左上 18px、72px）右邊，同樣大小 ── */
+.profile-btn {
+  position: absolute;
+  top: 18px;
+  left: 106px;
+  z-index: 15;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+  transition: transform 0.2s, filter 0.2s;
+}
+/* 看不見的感應範圍，手機較好點 */
+.profile-btn::before {
+  content: '';
+  position: absolute;
+  inset: -16px;
+}
+.profile-btn.text {
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  background: rgba(82, 84, 105, 0.75);
+  color: #fff;
+  font-size: 40px;
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .profile-btn:hover {
+    filter: brightness(1.15) drop-shadow(0 2px 10px rgba(255, 90, 70, 0.8));
+  }
+}
+.profile-btn:active {
+  transform: scale(0.94);
 }
 
 /* ── 點擊畫面開始 ── */

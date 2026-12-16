@@ -1,22 +1,27 @@
 <script setup>
-// 動畫影片節點（"type": "video", "video": "a-1"）：全畫面播放一次，播完停在最後一格
+// 動畫影片節點（"type": "video", "video": "a-1"）：全畫面播放一次，播完自動進下一個節點
 // 影片：npm run video 產生的 public/assets/video/<名稱>.mp4（無聲，音效由節點的 sfx 另外播放）
-// 操作：播放中點擊 → 直接跳到最後一格；播完後點擊（或空白鍵／Enter）→ 下一個節點
+// 操作：播放中點擊不會跳過（避免誤觸，要略過請用右上角「跳過」）；出現「▼」後點擊（或空白鍵／Enter）→ 下一個節點
 // 影片載入失敗時直接顯示「▼」，點擊可繼續，不會卡住劇情
 // cues：播到指定秒數時播放音效，例：[{ "at": 1.45, "sfx": { "name": "齒輪機器運轉聲", "maxSec": 4 } }]
-//       sfx 寫法與節點的 sfx 相同；點擊跳到最後一格時，還沒播到的音效就不播
-// autoNext：true 時自然播完就自動進下一個節點，不用點擊；播放中點擊一樣跳到最後一格
+//       sfx 寫法與節點的 sfx 相同
+//       也可切換背景音樂：{ "at": 3.14, "bgm": "", "bgmFade": 0.15 }（寫法同節點的 bgm／bgmFade）；
+//       影片提早結束（載入失敗等）時，還沒播到的 bgm 仍會套用；按「跳過」時由 game.skipSegment 套用
+// autoNext：預設 true；設 false 時改為播完停在最後一格、出現「▼」等玩家點擊（例：d-1 停在合格章）
 // loop：true 時影片不斷循環，一開始就顯示「▼」，點擊直接進下一個節點（例：新聞快訊逐則點擊）
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { assetUrl } from '../engine/assets.js'
 import { playSfx } from '../engine/audio.js'
+import { useGameStore } from '../stores/game.js'
 
 const props = defineProps({ node: { type: Object, required: true } })
 const emit = defineEmits(['advance'])
+const game = useGameStore()
 
 const el = ref(null)
 const loop = !!props.node.loop
 const ended = ref(loop) // 循環影片沒有「播完」，一開始就可以點擊往下
+const autoNext = !loop && props.node.autoNext !== false
 const src = assetUrl(`video/${props.node.video}.mp4`)
 
 // 依影片目前時間播放 cues 裡的音效（用 requestAnimationFrame 追時間，比 timeupdate 準）
@@ -26,8 +31,10 @@ let raf = 0
 function watchCues() {
   const v = el.value
   while (v && cueIndex < cues.length && v.currentTime >= cues[cueIndex].at) {
-    const { sfx } = cues[cueIndex++]
-    const { name, maxSec } = typeof sfx === 'string' ? { name: sfx } : sfx
+    const cue = cues[cueIndex++]
+    game.applyAudio(cue)
+    if (!cue.sfx) continue
+    const { name, maxSec } = typeof cue.sfx === 'string' ? { name: cue.sfx } : cue.sfx
     playSfx(name, { maxSec })
   }
   if (cueIndex < cues.length && !ended.value) raf = requestAnimationFrame(watchCues)
@@ -36,25 +43,18 @@ function watchCues() {
 function finish() {
   ended.value = true
   cancelAnimationFrame(raf)
+  // 還沒播到的音樂切換仍要套用（音效則不補播）
+  for (; cueIndex < cues.length; cueIndex++) game.applyAudio(cues[cueIndex])
 }
-// 自然播完（不是點擊跳過）時，autoNext 節點自動往下
+// 自然播完時，autoNext 節點自動往下
 function onEnded() {
   finish()
-  if (props.node.autoNext) emit('advance')
+  if (autoNext) emit('advance')
 }
 
-// 跳到最後一格：duration 取得前先等 metadata
-function jumpToEnd() {
-  const v = el.value
-  if (!v || !Number.isFinite(v.duration)) return finish()
-  v.pause()
-  v.currentTime = Math.max(0, v.duration - 0.01)
-  finish()
-}
-
+// 播放中點擊不動作（避免誤觸跳過動畫）；出現「▼」後才往下
 function onTap() {
   if (ended.value) emit('advance')
-  else jumpToEnd()
 }
 
 function onKey(e) {

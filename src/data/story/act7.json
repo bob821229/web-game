@@ -5,7 +5,7 @@
     { "id": "a7_title", "type": "caption", "heading": "第七幕",
       "lines": ["大結局"] },
 
-    { "id": "a7_news", "type": "video", "video": "m-1-1", "loop": true,
+    { "id": "a7_news", "type": "video", "video": "m-1-1", "loop": true, "bgm": "新聞播報",
       "note": "劇本 m-1 新聞快訊第 1 則（金髓油全面下架）：docs/素材/m-1新聞 第 1～5 張圖由 npm run video 組成 m-1-1.mp4，循環播放，點擊換下一則" },
 
     { "id": "a7_news2", "type": "video", "video": "m-1-2", "loop": true,
@@ -63,7 +63,7 @@
     { "id": "a7_109", "type": "dialogue", "speaker": "alex", "screen": "109", "bgm": "",
       "text": "看來……\n我們還有工作。" },
 
-    { "id": "a7_end", "type": "end", "sfx": { "name": "齒輪機器運轉聲", "maxSec": 4 },
-      "note": "劇本 o【END】110：畫面黑，齒輪聲響起" }
+    { "id": "a7_end", "type": "end", "sfx": { "name": "齒輪機器運轉聲", "maxSec": 4 }, "bgm": "END結尾",
+      "note": "劇本 o【END】110：畫面黑，齒輪聲響起；背景音樂 END結尾；畫面為 docs/素材/遊戲結束畫面（EndScreen.vue）" }
   ]
 }

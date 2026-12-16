@@ -71,6 +71,13 @@ const LAYER_DIRS = [
   { src: '油的遊戲', out: 'oil', scale: 2400 / 3508, quality: { 1: QUALITY, 2: QUALITY, 3: QUALITY } },
   // 吸塵器遊戲（劇本 f 58-1，ExploreMap 收集模式）：背景、油漬1～5、吸塵桶0～5、角色
   // fullCanvas：不裁透明邊，保留整張畫布（地圖背景要與格子座標對齊）；flop：水平翻轉（角色原圖面向左，遊戲裡預設面向右）
+  // 遊戲結束畫面（EndScreen.vue）：結構同標題畫面；rename：原始檔名 → 程式引用名稱（美術給的檔名是亂碼）
+  { src: '遊戲結束畫面', out: 'end', scale: 2560 / 3508, quality: { 背景: QUALITY },
+    rename: { '000': '背景', 'Image_9FD6AA89-62DB-4B3D-B564-5DB89DB572D7': '按鍵', 'Image_5701FDD5-A6E3-4878-90F6-B103BB3399D0': '按鍵文字' } },
+  // 角色簡介（主畫面左上角「?」按鈕開啟，CharacterProfiles.vue）：三張整張角色卡＋按鈕圖示
+  { src: '角色簡介', out: 'profile', scale: 2560 / 3508,
+    quality: { 艾力克斯: QUALITY, 布利爾: QUALITY, 諾克圖婭: QUALITY }, fullCanvas: ['艾力克斯', '布利爾', '諾克圖婭'],
+    rename: { 艾: '艾力克斯', 布: '布利爾', 諾: '諾克圖婭', '未命名的作品 65': '按鈕' } },
   { src: '吸塵器遊戲58-1', out: 'vacuum', scale: 2560 / 3508, quality: { 背景: QUALITY }, fullCanvas: ['背景'], flop: ['角色'] },
 ]
 const LAYERS_MANIFEST = path.join(ROOT, 'src', 'data', 'layers.generated.json')
@@ -278,6 +285,7 @@ async function buildLayers(manifest) {
     const items = (await listImages(dir))
       .filter((r) => !LAYER_SKIP.some((w) => path.basename(r).includes(w)))
       .map((r) => ({ rel: r.replace(/\.[^.]+$/, '').trim(), src: path.join(dir, r) }))
+      .map((it) => ({ ...it, rel: g.rename?.[it.rel] ?? it.rel }))
     // 自動補的血條（以 1250 那張的更新時間判斷是否要重做）
     if (existsSync(path.join(dir, '大決戰血條4.PNG'))) {
       items.push({ rel: '大決戰血條1000', src: path.join(dir, '大決戰血條4.PNG'), make: () => makeHp1000(dir) })

@@ -5,7 +5,7 @@
     { "id": "a5_title", "type": "caption", "heading": "第五幕", "bgm": "宴會上",
       "lines": ["豪華晚宴"] },
 
-    { "id": "a5_hall", "type": "caption",
+    { "id": "a5_hall", "type": "caption", "screen": "64-1",
       "lines": ["豪華宴會廳。", "巨大的機械吊燈。", "上流人士觥籌交錯。", "桌上全部都是金黃色料理。"] },
 
     { "id": "a5_65", "type": "narration", "screen": "65", "text": "（梅烏斯站在舞台中央。）" },
